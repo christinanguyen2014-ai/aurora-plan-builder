@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aurora Plans">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FBF8F2">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -22,7 +22,7 @@
   --teal: #0B3B40; --teal-deep: #082E32; --teal-soft: #1D5359;
   --gold: #C9A15B; --gold-dark: #7A5C24;
   --cream: #F4EFE3; --ivory: #FBF8F2; --sage: #E3EAE4; --white: #FFFFFF;
-  --surface: var(--ivory); --surface-alt: var(--cream); --raised: var(--white);
+  --surface: var(--white); --surface-alt: var(--cream); --raised: var(--white);
   --heading: var(--teal); --ink: #1E2A2B; --ink-muted: #4F5B5C; --ink-faint: #6B7474;
   --eyebrow: var(--gold-dark); --line: #E6DFD0; --line-soft: #EEE8DC;
   --chip-on: var(--teal); --chip-on-ink: var(--cream);
@@ -32,14 +32,15 @@
   --r-sm: 12px; --r-xl: 20px; --pill: 999px;
   --shadow: 0 12px 32px rgba(11,59,64,0.10);
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+/* Always light, white background (Christina 2026-12-03). Dark theme kept but off. */
+@media (prefers-color-scheme: dark) { :root[data-theme="dark-off"] {
   --surface: var(--teal); --surface-alt: var(--teal-deep); --raised: var(--teal-soft);
   --heading: var(--cream); --ink: var(--cream); --ink-muted: #D7DFDA; --ink-faint: #A9B8B4;
   --eyebrow: var(--gold); --line: rgba(244,239,227,0.2); --line-soft: rgba(244,239,227,0.12);
   --chip-on: var(--gold); --chip-on-ink: var(--teal);
   --warn-bg: #3a3320; --warn-ink: #F1DDB0; color-scheme: dark;
 }}
-:root[data-theme="dark"] {
+:root[data-theme="dark-off"] {
   --surface: var(--teal); --surface-alt: var(--teal-deep); --raised: var(--teal-soft);
   --heading: var(--cream); --ink: var(--cream); --ink-muted: #D7DFDA; --ink-faint: #A9B8B4;
   --eyebrow: var(--gold); --line: rgba(244,239,227,0.2); --line-soft: rgba(244,239,227,0.12);
@@ -66,8 +67,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .seg { display: inline-flex; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--pill); padding: 3px; }
 .seg button { border: 0; background: transparent; padding: 8px 16px; border-radius: var(--pill); font-weight: 600; font-size: 13px; color: var(--ink-muted); }
 .seg button[aria-pressed="true"] { background: var(--teal); color: var(--cream); }
-:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); } }
+:root[data-theme="dark-off"] .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); }
+@media (prefers-color-scheme: dark) { :root[data-theme="dark-off"] .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); } }
 .btn { border: 1px solid var(--line); background: var(--raised); border-radius: var(--pill); padding: 8px 14px; font-weight: 600; font-size: 13px; color: var(--heading); }
 .btn:hover { transform: translateY(-1px); }
 .btn-gold { background: var(--gold); color: var(--teal); border-color: var(--gold); }
