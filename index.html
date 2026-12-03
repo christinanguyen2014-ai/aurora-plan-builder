@@ -365,6 +365,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <section class="panel" aria-labelledby="h-client">
         <div><div class="eyebrow">Client</div><h2 id="h-client">Who is this plan for.</h2></div>
         <label class="f" for="c-name">Client name<input id="c-name" placeholder="e.g. Jessica T."></label>
+        <label class="f" for="c-prov">Plan by<select id="c-prov"></select></label>
         <label class="f" for="c-phone">Phone <small class="hint">for the call-back list</small><input id="c-phone" type="tel" inputmode="tel" placeholder="(949) 555-0123"></label>
         <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label class="f" for="c-start">Plan starts<input id="c-start" type="month"></label>
@@ -502,7 +503,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
     <h2>Your first visit is waiting.</h2>
     <p>Call or text (949) 998-5501, book online at auroramdspa.com, or ask us to schedule your first visit before you leave today.</p>
     <div class="cal-row" data-html2canvas-ignore><button class="btn btn-gold" id="cal">Add my visits to my calendar</button></div>
-    <div class="sig">Dr. Christina Nguyen, Founder &amp; Medical Director</div>
+    <div class="sig" id="r-sig">Dr. Christina Nguyen, Founder &amp; Medical Director</div>
     <p class="fine">Aurora MD Aesthetics &amp; Head Spa · 21224 Beach Blvd, 2nd Floor, Huntington Beach, CA 92648. Plan pricing is valid for 30 days from your consult. Treatment timing and units may change based on your response. Individual experiences and results vary. 0% APR payment plans available, subject to eligibility.</p>
   </div></section>
 </main>
@@ -804,6 +805,13 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 const MONTHS_L = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
 // ---------- State ----------
+// Providers who can sign a plan (Boulevard staff, Dec 3 2026).
+const PROVIDERS = [
+  { id: "cn", name: "Dr. Christina Nguyen", title: "Founder & Medical Director" },
+  { id: "atc", name: "Dr. Anh Thu Tran Camana", title: "Aesthetics MD" }
+];
+const LS_PROV = "aurora-provider";
+function provider() { return PROVIDERS.find(x => x.id === (plan && plan.provider)) || PROVIDERS[0]; }
 const LS_DRAFT = "aurora-plan-draft-v5", LS_SAVED = "aurora-plans-saved-v2";
 let storeFull = false;
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); storeFull = false; return true; } catch (e) { storeFull = true; return false; } }
@@ -811,7 +819,7 @@ function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retur
 function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
 function nextMonth() { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function uid() { return Math.random().toString(36).slice(2, 9); }
-function blank() { return { id: uid(), name: "", start: nextMonth(), date: today(), goals: [], notes: "", planDisc: 0, lines: [] }; }
+function blank() { return { id: uid(), provider: load(LS_PROV, "cn"), name: "", start: nextMonth(), date: today(), goals: [], notes: "", planDisc: 0, lines: [] }; }
 function example() {
   const p = blank();
   p.name = "Example client"; p.goals = ["lines", "firm", "glow"];
@@ -974,6 +982,7 @@ function planNoteText() {
   if (plan.notes) out.push("Note: " + plan.notes);
   if (signValid()) out.push("Client signed to accept this plan on " + fmtDate(plan.sign.date));
   const bm = bestMem(); if (bm) out.push(`Membership: ${bm.m.name} ($${bm.m.fee}/mo) would save about ${money(bm.save)} on this plan`);
+  out.push("Plan by " + provider().name);
   if (plan.phone) out.push("Phone: " + plan.phone);
   out.push("Made with Aurora Plans" + (plan.name ? " for " + plan.name : ""));
   return out.join("\n");
@@ -999,7 +1008,7 @@ $("bv-note").addEventListener("click", saveToBoulevard);
 $("bv-note2").addEventListener("click", saveToBoulevard);
 function renderSaved() { renderFollowUps(); renderPhotos(); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function fillForm() { $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
+function fillForm() { $("c-prov").value = provider().id; $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
 function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
 function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); renderTiers(); }
 
@@ -1059,6 +1068,8 @@ $("lines").addEventListener("input", e => {
   changed(false);
 });
 $("c-name").addEventListener("input", e => { plan.name = e.target.value; store(LS_DRAFT, plan); });
+$("c-prov").innerHTML = PROVIDERS.map(x => `<option value="${x.id}">${x.name}</option>`).join("");
+$("c-prov").addEventListener("change", e => { plan.provider = e.target.value; store(LS_PROV, plan.provider); store(LS_DRAFT, plan); });
 $("c-phone").addEventListener("input", e => { plan.phone = e.target.value; store(LS_DRAFT, plan); });
 $("c-notes").addEventListener("input", e => { plan.notes = e.target.value; store(LS_DRAFT, plan); });
 $("c-date").addEventListener("input", e => { plan.date = e.target.value; store(LS_DRAFT, plan); });
@@ -1071,12 +1082,13 @@ $("save").addEventListener("click", () => {
 $("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
 // ---------- Client view ----------
 function renderClient() {
+  $("r-sig").textContent = provider().name + ", " + provider().title;
   renderBA(); renderOptions(); renderClientMem(); renderSign();
   const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
   const dt = plan.date ? new Date(plan.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>Dr. Christina Nguyen</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>`;
+  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>${esc(provider().name)}</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>`;
   const goals = plan.goals.map(g => GOALS.find(x => x.id === g)).filter(Boolean);
   $("r-goals").innerHTML = goals.length ? goals.map(g => `<span class="goal">${g.label}</span>`).join("") : `<span class="goal">A refreshed, natural you</span>`;
   $("r-notes").textContent = plan.notes ? "“" + plan.notes + "”" : ""; $("r-notes").hidden = !plan.notes;
