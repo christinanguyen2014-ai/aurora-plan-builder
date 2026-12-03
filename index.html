@@ -240,6 +240,12 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .c-close p { margin: 0; color: #D7DFDA; max-width: 640px; }
 .c-close .sig { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gold); }
 .c-close .fine { font-size: 12px; color: #A9B8B4; }
+.bv-pop { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 32px)); background: var(--white); color: #1E2A2B; border: 1px solid #E6DFD0; border-radius: 18px; box-shadow: 0 16px 40px rgba(11,59,64,.22); padding: 18px 20px; display: grid; gap: 10px; font-size: 15px; }
+.bv-pop b { color: #0B3B40; font-size: 16px; }
+.bv-pop ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.bv-pop textarea { width: 100%; min-height: 160px; font: 13px/1.45 ui-monospace, Menlo, monospace; border: 1px solid #E6DFD0; border-radius: 10px; padding: 8px; }
+.bv-pop .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.bv-pop a.btn { text-decoration: none; }
 .client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
 .client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
 .client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
@@ -328,7 +334,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 
       <section class="panel" aria-labelledby="h-saved">
         <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Saved plans.</h2></div></div>
-        <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button></div>
+        <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button><button class="btn btn-sm" id="bv-note2">Save to Boulevard notes</button></div>
         <div class="saved-list" id="saved-list"></div>
       </section>
     </div>
@@ -373,7 +379,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 </main>
 
 <main id="client-view" class="client" hidden>
-  <div class="client-tools"><div class="wrap"><span>Client view. Hand the tablet over or turn the screen around.</span><span class="row"><button class="btn btn-sm btn-share" id="share-pdf">Share plan as PDF</button><button class="btn btn-sm" id="back">Back to editing</button></span></div></div>
+  <div class="client-tools"><div class="wrap"><span>Client view. Hand the tablet over or turn the screen around.</span><span class="row"><button class="btn btn-sm btn-share" id="share-pdf">Share plan as PDF</button><button class="btn btn-sm" id="bv-note">Save to Boulevard notes</button><button class="btn btn-sm" id="back">Back to editing</button></span></div></div>
   <section class="c-band alt" id="r-opt-sec" hidden><div class="wrap">
     <div class="c-head"><div class="eyebrow">Your options</div><h2>Choose the plan that fits.</h2><p>Three ways to reach your goals. Tap one to see its full year below.</p></div>
     <div class="opt-grid" id="r-opts"></div>
@@ -867,6 +873,43 @@ function renderOptions() {
   $("r-opts").innerHTML = TIERS.map(([k, n, d]) => { const t = tierTotals(k); const ls = tierLines(k); const on = plan.tier === k;
     return `<button class="opt" data-opt="${k}" aria-pressed="${on}"><span class="tag">${on ? "Your choice" : d}</span><h3>${n}</h3><div class="price num">${money(t.total)}</div><div class="per num">About ${money(t.monthly)} a month · ${t.visits} visit${t.visits === 1 ? "" : "s"}</div><ul>${ls.map(l => `<li>${dispName(l)}</li>`).join("")}</ul></button>`; }).join("");
 }
+// ---------- Save to Boulevard notes ----------
+// Builds a plain-text summary of the plan the client chose, copies it, and points to the client's Notes in Boulevard.
+// (Boulevard only accepts notes from a signed-in dashboard, so the last step is a paste there.)
+function planNoteText() {
+  const t = totals(); const tier = plan.opts ? TIERS.find(x => x[0] === plan.tier) : null;
+  const dt = plan.date ? new Date(plan.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+  const goals = plan.goals.map(g => (GOALS.find(x => x.id === g) || {}).label).filter(Boolean);
+  const out = [];
+  out.push(`AURORA 12-MONTH PLAN${tier ? " (" + tier[1] + " option)" : ""}${dt ? ", consult " + dt : ""}`);
+  out.push(`Total ${money(t.total)} (about ${money(t.monthly)}/mo), ${t.visits} visits, starts ${monthLabel(0, true)}${Number(plan.planDisc) ? ", includes " + plan.planDisc + "% plan discount" : ""}`);
+  if (goals.length) out.push("Goals: " + goals.join(", "));
+  plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
+    out.push(`${i + 1}. ${dispName(l)}${["unit", "syringe", "vial"].includes(s.unit) ? `, ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}/visit` : ""} x${l.months.length}: ${l.months.map(m => monthLabel(m)).join(", ")} = ${money(c.sub)}`); });
+  if (plan.opts) out.push("Other options: " + TIERS.filter(x => x[0] !== plan.tier).map(([k, n]) => `${n} ${money(tierTotals(k).total)}`).join(", "));
+  if (plan.notes) out.push("Note: " + plan.notes);
+  out.push("Made with Aurora Plans" + (plan.name ? " for " + plan.name : ""));
+  return out.join("\n");
+}
+async function copyText(txt) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); return true; } } catch (e) {}
+  try { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+function closeBvPop() { const o = document.querySelector(".bv-pop"); if (o) o.remove(); }
+async function saveToBoulevard() {
+  closeBvPop(); const txt = planNoteText(); const ok = await copyText(txt);
+  const el = document.createElement("div"); el.className = "bv-pop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Save plan to Boulevard notes");
+  el.innerHTML = `<b>${ok ? "Plan copied for Boulevard." : "Copy this plan for Boulevard."}</b>
+    <ol><li>Open Boulevard and find ${plan.name ? esc(plan.name) : "the client"}.</li><li>Go to their <b>Notes</b>, add a note and paste.</li><li>Pin the note so the front desk sees it.</li></ol>
+    ${ok ? "" : `<textarea readonly>${esc(txt)}</textarea>`}
+    <div class="row"><a class="btn btn-sm btn-gold" href="https://dashboard.boulevard.io/clients" target="_blank" rel="noopener">Open Boulevard clients</a><button class="btn btn-sm" id="bv-copy-again">Copy again</button><button class="btn btn-sm" id="bv-close">Done</button></div>`;
+  document.body.appendChild(el);
+  const ta = el.querySelector("textarea"); if (ta) { ta.focus(); ta.select(); }
+  el.querySelector("#bv-close").onclick = closeBvPop;
+  el.querySelector("#bv-copy-again").onclick = async e => { const b = e.currentTarget; b.textContent = (await copyText(txt)) ? "Copied" : "Select the text and copy"; };
+}
+$("bv-note").addEventListener("click", saveToBoulevard);
+$("bv-note2").addEventListener("click", saveToBoulevard);
 function renderSaved() {
   $("saved-list").innerHTML = saved.length ? saved.map((p, i) => `<div class="saved"><button class="link" data-load="${i}">${esc(p.name || "Untitled plan")}</button><span class="row"><small style="color:var(--ink-faint)">${p.date || ""}</small><button class="x" data-rm="${i}">Delete</button></span></div>`).join("") : `<small style="color:var(--ink-faint)">Saved plans stay in this browser on this device.</small>`;
 }
