@@ -397,7 +397,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
         </div>
-        <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Add suggested treatments for these goals</button>
+        <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Update suggested treatments for these goals</button>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
         <div class="f" style="gap:6px">Daily care routine <small class="hint">shows on the client roadmap. Picked from the goals until you tap one.</small>
           <div class="chips" id="care-chips"></div>
@@ -1060,7 +1060,18 @@ $("lhr-areas").addEventListener("click", e => {
   renderGoals(); changed(true);
 });
 $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon") return; plan.lhrAddon = e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(true); });
-$("suggest").addEventListener("click", () => { const have = new Set(plan.lines.map(l => l.id)); plan.goals.forEach(g => (GOALS.find(x => x.id === g) || { svcs: [] }).svcs.forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (!byId[o.id] || have.has(o.id)) return; const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); plan.lines.push(l); have.add(o.id); })); changed(true); });
+$("suggest").addEventListener("click", () => {
+  const want = []; plan.goals.forEach(g => (GOALS.find(x => x.id === g) || { svcs: [] }).svcs.forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
+  const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
+  const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); return l; };
+  plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
+  const have = new Set(plan.lines.map(l => l.id));
+  want.forEach(o => { if (have.has(o.id)) return; const l = fresh(o); l.sug = sugSig(l); plan.lines.push(l); have.add(o.id); added++; });
+  changed(true);
+  const b = $("suggest"); const t = b.textContent; b.textContent = added || removed || updated ? `Added ${added}, removed ${removed}${updated ? ", updated " + updated : ""}` : "Already up to date"; setTimeout(() => { b.textContent = t; }, 1800);
+});
+// A suggested line keeps its fingerprint; once it is edited (qty, price, months), it counts as hand-made and stays.
+function sugSig(l) { return [l.id, l.qty, l.price, l.disc, l.months.join(".")].join("|"); }
 $("catalog").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; plan.lines.push(mkLine(b.dataset.add)); changed(true); });
 $("q").addEventListener("input", renderCatalog);
 $("catalog").addEventListener("toggle", e => { const d = e.target; if (!d.dataset || !d.dataset.cat || $("q").value) return; if (d.open) openCats.add(d.dataset.cat); else openCats.delete(d.dataset.cat); }, true);
