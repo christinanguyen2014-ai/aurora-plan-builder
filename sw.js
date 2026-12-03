@@ -1,5 +1,5 @@
 // Offline cache for the Aurora plan builder. Bump VERSION on every update.
-const VERSION = "aurora-plans-2026-12-03v";
+const VERSION = "aurora-plans-2026-12-03w";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 // PDF sharing libraries, cached so Share works offline too.
 const LIBS = ["libs/html2canvas.min.js", "libs/jspdf.umd.min.js"];

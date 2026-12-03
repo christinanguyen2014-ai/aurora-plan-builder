@@ -208,6 +208,25 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .inv-table small { color: var(--c-muted); display: block; font-size: 12.5px; }
 .inv-table s { color: #6B7474; font-size: 12.5px; display: block; }
 .inv-card { background: var(--teal); color: var(--cream); border-radius: var(--r-xl); padding: 28px; display: grid; gap: 16px; }
+/* Good / Better / Best plan options */
+.tiers { display: grid; gap: 10px; }
+.tiers .tier-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tier-btn { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 10px 14px; display: grid; gap: 2px; color: var(--ink); font: inherit; cursor: pointer; }
+.tier-btn b { font-family: var(--serif); font-size: 20px; color: var(--heading); font-weight: 600; }
+.tier-btn small { font-size: 13px; color: var(--ink-muted); }
+.tier-btn[aria-pressed="true"] { border: 2px solid var(--gold-text, var(--gold-dark)); background: #FBF6EA; padding: 9px 13px; }
+.tiers .tier-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13.5px; color: var(--ink-muted); }
+.opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+@media (max-width: 760px) { .opt-grid { grid-template-columns: 1fr; } .tiers .tier-row { grid-template-columns: 1fr; } }
+.opt { position: relative; background: var(--white); border: 1px solid #E6DFD0; border-radius: var(--r-xl); padding: 24px; display: grid; gap: 10px; align-content: start; cursor: pointer; text-align: left; font: inherit; color: var(--c-ink); }
+.opt .eyebrow { color: var(--gold-dark); }
+.opt h3 { font-size: 30px; }
+.opt .price { font-family: var(--serif); font-size: 34px; color: var(--teal); line-height: 1; }
+.opt .per { font-size: 14px; color: var(--c-muted); }
+.opt ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--c-ink); display: grid; gap: 4px; }
+.opt .tag { justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; background: var(--cream); color: var(--gold-dark); }
+.opt[aria-pressed="true"] { border: 2px solid var(--teal); box-shadow: var(--shadow); padding: 23px; }
+.opt[aria-pressed="true"] .tag { background: var(--teal); color: var(--cream); }
 .inv-card .eyebrow { color: var(--gold); }
 .inv-card .big { font-family: var(--serif); font-size: 56px; line-height: 1; font-weight: 500; }
 .inv-card .kv { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(244,239,227,0.2); padding-top: 10px; font-size: 14px; color: #D7DFDA; }
@@ -305,6 +324,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <input class="search" id="q" type="search" placeholder="Search services" aria-label="Search services">
         <div id="catalog"></div>
       </section>
+      <div class="tiers" id="tiers"></div>
 
       <section class="panel" aria-labelledby="h-saved">
         <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Saved plans.</h2></div></div>
@@ -354,6 +374,11 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 
 <main id="client-view" class="client" hidden>
   <div class="client-tools"><div class="wrap"><span>Client view. Hand the tablet over or turn the screen around.</span><span class="row"><button class="btn btn-sm btn-share" id="share-pdf">Share plan as PDF</button><button class="btn btn-sm" id="back">Back to editing</button></span></div></div>
+  <section class="c-band alt" id="r-opt-sec" hidden><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your options</div><h2>Choose the plan that fits.</h2><p>Three ways to reach your goals. Tap one to see its full year below.</p></div>
+    <div class="opt-grid" id="r-opts"></div>
+  </div></section>
+
   <section class="c-hero"><div class="wrap">
     <div class="eyebrow">Your aesthetics roadmap</div>
     <h1 id="r-title">Your year, <em>planned</em>.</h1>
@@ -707,7 +732,7 @@ function example() {
   return p;
 }
 function mkLine(id) { const s = byId[id]; return { key: uid(), id: s.id, qty: s.qty, price: s.price, dep: s.dep || 0, disc: 0, months: s.months.slice() }; }
-function clean(p) { if (p && p.lines) p.lines = p.lines.filter(l => byId[l.id]); return p; }
+function clean(p) { if (p && p.lines) p.lines = p.lines.filter(l => byId[l.id]); if (p && p.opts) Object.values(p.opts).forEach(o => { if (o && o.lines) o.lines = o.lines.filter(l => byId[l.id]); }); return p; }
 let plan = clean(load(LS_DRAFT, null)) || example();
 let saved = load(LS_SAVED, []).map(clean);
 
@@ -800,13 +825,55 @@ function renderTotals() {
   $("t-month").textContent = money(t.monthly);
   $("t-visits").textContent = t.visits;
 }
+// ---------- Good / Better / Best ----------
+// plan.opts holds the lines of each option; the option being edited lives in plan.lines (plan.opts[plan.tier] is ignored).
+const TIERS = [["good", "Good", "Essentials"], ["better", "Better", "Recommended"], ["best", "Best", "Full results"]];
+const ADDON_RE = /add-on|enhancement|glide|peel add|mask add/i;
+function isAddon(l) { const s = byId[l.id]; return /Head spa add-ons|Microneedling enhancements/.test(s.cat) || ADDON_RE.test(s.name); }
+function isFixedSeries(l) { const s = byId[l.id]; return !!(l.series || s.singleId || /^lhr-/.test(l.id) || /series|package/i.test(s.name)); }
+function cloneLines(ls) { return JSON.parse(JSON.stringify(ls)).map(l => Object.assign(l, { key: uid() })); }
+function trimVisits(l, keep) { if (isFixedSeries(l) || l.months.length <= 1) return l; const n = Math.max(1, Math.round(l.months.length * keep)); l.months = l.months.slice(0, n); return l; }
+function lineValue(l) { const c = lineCalc(l); return c.sub; }
+function makeTiers() {
+  const best = cloneLines(plan.lines);
+  const core = best.filter(l => !isAddon(l));
+  // Lines keep their order of priority (goal suggestions come first). Better keeps about two thirds, Good about one third.
+  const n = core.length;
+  const better = cloneLines(core.slice(0, Math.max(1, n > 2 ? Math.ceil(n * 2 / 3) : n))).map(l => trimVisits(l, 0.75));
+  const good = cloneLines(core.slice(0, Math.max(1, Math.min(4, Math.ceil(n / 3))))).map(l => trimVisits(l, 0.5));
+  plan.opts = { good: { lines: good }, better: { lines: better }, best: { lines: best } };
+  plan.tier = "better"; plan.lines = cloneLines(better);
+}
+function tierLines(t) { return t === plan.tier ? plan.lines : (plan.opts && plan.opts[t] ? plan.opts[t].lines : []); }
+function withLines(ls, fn) { const keep = plan.lines; plan.lines = ls; try { return fn(); } finally { plan.lines = keep; } }
+function tierTotals(t) { return withLines(tierLines(t), totals); }
+function switchTier(t) { if (!plan.opts || t === plan.tier) return; plan.opts[plan.tier] = { lines: plan.lines }; plan.lines = plan.opts[t].lines; plan.tier = t; }
+function renderTiers() {
+  const el = $("tiers"); if (!el) return;
+  if (!plan.opts) { el.innerHTML = plan.lines.length > 1 ? `<div class="tier-tools"><button class="btn btn-sm" id="mk-tiers">Make Good / Better / Best options</button><span>Builds three versions of this plan at different budgets. Edit each one after.</span></div>` : ""; return; }
+  el.innerHTML = `<div class="tier-row">${TIERS.map(([k, n, d]) => { const t = tierTotals(k); return `<button class="tier-btn" data-tier="${k}" aria-pressed="${plan.tier === k}"><b>${n}</b><small>${d} · ${tierLines(k).length} treatment${tierLines(k).length === 1 ? "" : "s"}</small><small class="num">${money(t.total)} · about ${money(t.monthly)}/mo</small></button>`; }).join("")}</div>
+    <div class="tier-tools"><span>Editing <b>${TIERS.find(x => x[0] === plan.tier)[1]}</b>. Changes here only affect this option.</span><button class="x" id="re-tiers">Rebuild options from this one</button><button class="x" id="no-tiers">Use one plan only</button></div>`;
+}
+document.addEventListener("click", e => {
+  const mk = e.target.closest("#mk-tiers"); if (mk) { makeTiers(); changed(true); return; }
+  const tb = e.target.closest("[data-tier]"); if (tb && $("tiers").contains(tb)) { switchTier(tb.dataset.tier); changed(true); return; }
+  const re = e.target.closest("#re-tiers"); if (re) { if (!re.dataset.confirm) { re.dataset.confirm = "1"; re.textContent = "Tap again: replaces all 3 options"; return; } makeTiers(); changed(true); return; }
+  const no = e.target.closest("#no-tiers"); if (no) { if (!no.dataset.confirm) { no.dataset.confirm = "1"; no.textContent = "Tap again: keep only this option"; return; } delete plan.opts; delete plan.tier; changed(true); return; }
+  const op = e.target.closest("[data-opt]"); if (op) { switchTier(op.dataset.opt); store(LS_DRAFT, plan); renderClient(); return; }
+});
+function renderOptions() {
+  const sec = $("r-opt-sec"); if (!sec) return;
+  sec.hidden = !plan.opts; if (!plan.opts) return;
+  $("r-opts").innerHTML = TIERS.map(([k, n, d]) => { const t = tierTotals(k); const ls = tierLines(k); const on = plan.tier === k;
+    return `<button class="opt" data-opt="${k}" aria-pressed="${on}"><span class="tag">${on ? "Your choice" : d}</span><h3>${n}</h3><div class="price num">${money(t.total)}</div><div class="per num">About ${money(t.monthly)} a month · ${t.visits} visit${t.visits === 1 ? "" : "s"}</div><ul>${ls.map(l => `<li>${dispName(l)}</li>`).join("")}</ul></button>`; }).join("");
+}
 function renderSaved() {
   $("saved-list").innerHTML = saved.length ? saved.map((p, i) => `<div class="saved"><button class="link" data-load="${i}">${esc(p.name || "Untitled plan")}</button><span class="row"><small style="color:var(--ink-faint)">${p.date || ""}</small><button class="x" data-rm="${i}">Delete</button></span></div>`).join("") : `<small style="color:var(--ink-faint)">Saved plans stay in this browser on this device.</small>`;
 }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function fillForm() { $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
-function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderSaved(); }
-function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); }
+function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
+function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); renderTiers(); }
 
 // ---------- Builder events ----------
 $("goal-chips").addEventListener("click", e => { const b = e.target.closest("[data-goal]"); if (!b) return; const g = b.dataset.goal; plan.goals = plan.goals.includes(g) ? plan.goals.filter(x => x !== g) : plan.goals.concat(g); renderGoals(); store(LS_DRAFT, plan); });
@@ -883,6 +950,7 @@ $("saved-list").addEventListener("click", e => {
 
 // ---------- Client view ----------
 function renderClient() {
+  renderOptions();
   const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
@@ -957,7 +1025,7 @@ function show(view) {
   $("v-build").setAttribute("aria-pressed", view === "build"); $("v-client").setAttribute("aria-pressed", view === "client"); $("v-prices").setAttribute("aria-pressed", view === "prices");
   if (view === "client") renderClient();
   if (view === "prices") renderPrices();
-  if (view === "build") renderCatalog();
+  if (view === "build") { renderCatalog(); renderLines(); renderTotals(); renderTiers(); }
   window.scrollTo(0, 0);
 }
 $("v-prices").addEventListener("click", () => show("prices"));
@@ -984,7 +1052,7 @@ async function buildPlanPdf() {
   const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight();
   const root = $("client-view"); const W = 820;
   const prevW = root.style.width; root.style.width = W + "px"; root.classList.add("pdf-render");
-  const parts = [...root.querySelectorAll(":scope > section")];
+  const parts = [...root.querySelectorAll(":scope > section")].filter(sec => !sec.hidden);
   let y = 0; const bg = "#FBF8F2";
   try {
     for (const sec of parts) {
