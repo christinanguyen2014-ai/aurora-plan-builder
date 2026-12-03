@@ -445,7 +445,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <div class="tstat"><span>Visits</span><b class="num" id="t-visits">0</b></div>
       </div>
       <div class="row">
-        <button class="btn btn-sm pay-tog" id="pay-tog" type="button"></button><label class="pdisc" for="p-disc">Pay-in-full discount %<input id="p-disc" type="number" min="0" max="100" step="1" value="0" class="num"></label>
+        <button class="btn btn-sm pay-tog" id="pay-tog" type="button"></button><label class="pdisc" for="p-disc">Cash or Zelle discount %<input id="p-disc" type="number" min="0" max="100" step="1" value="0" class="num"></label>
         <button class="btn btn-gold" id="to-client">Show client roadmap</button>
       </div>
     </div>
@@ -518,7 +518,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
   <section class="c-band" id="r-mem-sec" hidden><div class="wrap">
     <div class="c-head"><div class="eyebrow">Aurora Circle membership</div><h2>More value as a member.</h2><p>Your monthly membership becomes credit you spend on this plan at member prices, plus free perks through the year.</p></div>
     <div class="mem-grid" id="r-mem"></div>
-    <p class="mem-fine">Estimate based on this plan, current member pricing and member perks at regular prices. Some perks start after 3 or 6 paid months. Membership renews monthly and you can cancel anytime with no fee. Compared with paying your plan per visit; member prices do not combine with the pay-in-full discount. Treatments require a medical consultation and Good Faith Exam.</p>
+    <p class="mem-fine">Estimate based on this plan, current member pricing and member perks at regular prices. Some perks start after 3 or 6 paid months. Membership renews monthly and you can cancel anytime with no fee. Compared with paying your plan per visit; member prices do not combine with the cash or Zelle discount. Treatments require a medical consultation and Good Faith Exam.</p>
   </div></section>
 
   <section class="c-band alt" id="r-sign-sec"><div class="wrap">
@@ -848,7 +848,7 @@ function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retur
 function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
 function nextMonth() { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function uid() { return Math.random().toString(36).slice(2, 9); }
-function blank() { return { id: uid(), provider: load(LS_PROV, "cn"), name: "", start: nextMonth(), date: today(), goals: [], notes: "", planDisc: 10, payFull: true, lines: [] }; }
+function blank() { return { id: uid(), provider: load(LS_PROV, "cn"), name: "", start: nextMonth(), date: today(), goals: [], notes: "", planDisc: 5, payFull: true, lines: [] }; }
 function example() {
   const p = blank();
   p.name = "Example client"; p.goals = ["lines", "firm", "glow"];
@@ -1004,7 +1004,7 @@ function planNoteText() {
   const goals = plan.goals.map(g => (GOALS.find(x => x.id === g) || {}).label).filter(Boolean);
   const out = [];
   out.push(`AURORA 12-MONTH PLAN${tier ? " (" + tier[1] + " option)" : ""}${dt ? ", consult " + dt : ""}`);
-  out.push(`Total ${money(t.total)} (about ${money(t.monthly)}/mo), ${t.visits} visits, starts ${monthLabel(0, true)}${payPd() ? ", paid in full with " + plan.planDisc + "% off" : ", paid per visit"}`);
+  out.push(`Total ${money(t.total)} (about ${money(t.monthly)}/mo), ${t.visits} visits, starts ${monthLabel(0, true)}${payPd() ? ", paid in full by cash or Zelle with " + plan.planDisc + "% off" : ", paid per visit"}`);
   if (goals.length) out.push("Goals: " + goals.join(", "));
   plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
     out.push(`${i + 1}. ${dispName(l)}${["unit", "syringe", "vial"].includes(s.unit) ? `, ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}/visit` : ""} x${l.months.length}: ${l.months.map(m => monthLabel(m)).join(", ")} = ${money(c.sub)}`); });
@@ -1105,7 +1105,7 @@ $("c-phone").addEventListener("input", e => { plan.phone = e.target.value; store
 $("c-notes").addEventListener("input", e => { plan.notes = e.target.value; store(LS_DRAFT, plan); });
 $("c-date").addEventListener("input", e => { plan.date = e.target.value; store(LS_DRAFT, plan); });
 $("c-start").addEventListener("input", e => { if (e.target.value) { plan.start = e.target.value; changed(true); } });
-function renderPayTog() { const b = $("pay-tog"); if (!b) return; const full = plan.payFull !== false; b.textContent = full ? "Paying in full" : "Paying per visit"; b.setAttribute("aria-pressed", full); }
+function renderPayTog() { const b = $("pay-tog"); if (!b) return; const full = plan.payFull !== false; b.textContent = full ? "Cash or Zelle, in full" : "Card or per visit"; b.setAttribute("aria-pressed", full); }
 $("pay-tog").addEventListener("click", () => { plan.payFull = plan.payFull === false; renderPayTog(); changed(false); });
 $("p-disc").addEventListener("input", e => { plan.planDisc = Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(false); });
 $("save").addEventListener("click", () => {
@@ -1147,10 +1147,10 @@ function renderClient() {
     const s = byId[l.id]; const c = lineCalc(l);
     const detail = `${l.months.length} visit${l.months.length === 1 ? "" : "s"}${["unit", "syringe", "vial"].includes(s.unit) ? ` · ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"} each` : ""}${c.dep ? ` · includes ${money(c.dep)} series deposit` : ""}${c.pkgSave > 0.5 ? ` · series saves ${money(c.pkgSave)} vs single ${s.unit}s` : ""}${c.extra ? ` · additional area, ${c.extra}% off` : ""}`;
     return `<tr><td>${dispName(l)}<small>${detail}</small></td><td class="num">${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}${money(c.sub)}</td></tr>`;
-  }).join("") + (pd > 0 ? `<tr><td>Pay-in-full savings<small>${plan.planDisc}% for paying your full year up front</small></td><td class="num">−${money(plan.lines.reduce((a, l) => a + lineCalc(l).sub, 0) * pd)}</td></tr>` : "");
+  }).join("") + (pd > 0 ? `<tr><td>Cash or Zelle savings<small>${plan.planDisc}% for paying your full year up front by cash or Zelle</small></td><td class="num">−${money(plan.lines.reduce((a, l) => a + lineCalc(l).sub, 0) * pd)}</td></tr>` : "");
 
   const fullT = (() => { const k = plan.payFull; plan.payFull = true; try { return totals().total; } finally { plan.payFull = k; } })(); const visitT = perVisitTotal();
-  const payOpts = Number(plan.planDisc) > 0 ? `<div class="pay-opts"><button class="pay-opt" data-pay="full" aria-pressed="${plan.payFull !== false}"><span>Pay in full</span><b class="num">${money(fullT)}</b><small>Save ${plan.planDisc}% (${money(visitT - fullT)})</small></button><button class="pay-opt" data-pay="visit" aria-pressed="${plan.payFull === false}"><span>Pay per visit</span><b class="num">${money(visitT)}</b><small>About ${money(visitT / 12)} a month</small></button></div>` : "";
+  const payOpts = Number(plan.planDisc) > 0 ? `<div class="pay-opts"><button class="pay-opt" data-pay="full" aria-pressed="${plan.payFull !== false}"><span>Pay in full, cash or Zelle</span><b class="num">${money(fullT)}</b><small>Save ${plan.planDisc}% (${money(visitT - fullT)})</small></button><button class="pay-opt" data-pay="visit" aria-pressed="${plan.payFull === false}"><span>Pay per visit or by card</span><b class="num">${money(visitT)}</b><small>About ${money(visitT / 12)} a month</small></button></div>` : "";
   $("r-card").innerHTML = `<div class="eyebrow">Your 12-month plan</div>${payOpts}
     <div class="big num">${money(t.total)}</div>
     ${t.save > 0.5 ? `<div class="kv save"><span>You save</span><b class="num">${money(t.save)}</b></div>` : ""}
@@ -1380,7 +1380,7 @@ function renderClientMem() {
 function signValid() { const sg = plan.sign; return !!(sg && sg.img && sg.tier === (plan.tier || "") && Math.abs(sg.total - totals().total) < 0.5); }
 function renderSign() {
   const t = totals(); const tier = plan.opts ? TIERS.find(x => x[0] === plan.tier) : null; const nm = plan.name || "the client";
-  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${payPd() ? "paid in full" : `paid per visit (about ${money(t.monthly)} a month)`}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
+  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${payPd() ? "paid in full by cash or Zelle" : `paid per visit or by card (about ${money(t.monthly)} a month)`}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
   const box = $("sign-box"); const sg = plan.sign;
   if (signValid()) {
     box.innerHTML = `<img class="sig-img" alt="Client signature" src="${sg.img}"><div class="meta">Signed by <b>${esc(nm)}</b> on ${fmtDate(sg.date)}</div><div class="row" data-html2canvas-ignore><button class="btn btn-sm" id="sig-redo">Sign again</button></div>`;
