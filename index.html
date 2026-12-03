@@ -279,6 +279,26 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .sign-box .warn { font-size: 14px; color: #8A5A00; font-weight: 600; }
 #r-sign-text { font-size: 16px; color: #1E2A2B; max-width: 680px; }
 .c-close .cal-row { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.totals { background: #357579; }
+.pdisc input { background: #2A6266; border-color: rgba(244,239,227,0.45); }
+:root { --chip-on: #357579; }
+.seg button[aria-pressed="true"] { background: #357579; }
+.opt[aria-pressed="true"] { border-color: #357579; }
+.opt[aria-pressed="true"] .tag { background: #357579; }
+/* Before and after photos */
+.ba-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ba-slot { border: 1px dashed var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 6px; align-content: start; font-size: 14px; }
+.ba-slot b { color: var(--heading); }
+.ba-slot img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; display: block; }
+.ba-slot .row { gap: 6px; }
+.ba-empty { aspect-ratio: 3 / 4; border-radius: 10px; background: #F6F2EA; display: grid; place-items: center; color: var(--ink-faint); font-size: 13px; text-align: center; padding: 8px; }
+.ba-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); gap: 20px; }
+.ba-card { display: grid; gap: 8px; }
+.ba-card img, .ba-card .ba-ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 22px; display: block; }
+.ba-card .ba-ph { border: 2px dashed #CDBF9F; background: #FFFFFF; display: grid; place-items: center; text-align: center; padding: 24px; color: #6B4E17; font-family: var(--serif); font-size: 22px; line-height: 1.25; }
+.ba-card .cap { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #6B4E17; }
+.ba-card small { font-size: 13.5px; color: #3E4848; }
+@media (max-width: 560px) { .ba-grid { gap: 10px; } .ba-card .ba-ph { font-size: 16px; padding: 12px; } }
 .client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
 .client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
 .client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
@@ -356,6 +376,10 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         </div>
         <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Add suggested treatments for these goals</button>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
+        <div class="f" style="gap:6px">Before and after photos <small class="hint">show on the client roadmap and PDF. Photos stay on this device. Get the client's OK first.</small>
+          <div class="ba-pick" id="ba-pick"></div>
+          <input type="file" accept="image/*" id="ph-file" hidden>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="h-menu">
@@ -416,6 +440,11 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 
 <main id="client-view" class="client" hidden>
   <div class="client-tools"><div class="wrap"><span>Client view. Hand the tablet over or turn the screen around.</span><span class="row"><button class="btn btn-sm btn-share" id="share-pdf">Share plan as PDF</button><button class="btn btn-sm" id="bv-note">Save to Boulevard notes</button><button class="btn btn-sm" id="back">Back to editing</button></span></div></div>
+  <section class="c-band" id="r-ba-sec" hidden><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your starting point</div><h2>Where you are, where we are going.</h2></div>
+    <div class="ba-grid" id="r-ba"></div>
+  </div></section>
+
   <section class="c-band alt" id="r-opt-sec" hidden><div class="wrap">
     <div class="c-head"><div class="eyebrow">Your options</div><h2>Choose the plan that fits.</h2><p>Three ways to reach your goals. Tap one to see its full year below.</p></div>
     <div class="opt-grid" id="r-opts"></div>
@@ -771,7 +800,8 @@ const MONTHS_L = ["January","February","March","April","May","June","July","Augu
 
 // ---------- State ----------
 const LS_DRAFT = "aurora-plan-draft-v5", LS_SAVED = "aurora-plans-saved-v2";
-function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+let storeFull = false;
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); storeFull = false; return true; } catch (e) { storeFull = true; return false; } }
 function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
 function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
 function nextMonth() { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
@@ -962,7 +992,7 @@ async function saveToBoulevard() {
 }
 $("bv-note").addEventListener("click", saveToBoulevard);
 $("bv-note2").addEventListener("click", saveToBoulevard);
-function renderSaved() { renderFollowUps(); }
+function renderSaved() { renderFollowUps(); renderPhotos(); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function fillForm() { $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
 function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
@@ -1036,7 +1066,7 @@ $("save").addEventListener("click", () => {
 $("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
 // ---------- Client view ----------
 function renderClient() {
-  renderOptions(); renderClientMem(); renderSign();
+  renderBA(); renderOptions(); renderClientMem(); renderSign();
   const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
@@ -1211,7 +1241,8 @@ function renderFollowUps() {
   const rank = p => isDue(p) ? 0 : (p.status === "thinking" || p.status === "accepted" || !p.status) ? 1 : 2;
   const rows = saved.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || (rank(x[0]) < 2 ? String(x[0].followUp || "").localeCompare(String(y[0].followUp || "")) : String(y[0].date || "").localeCompare(String(x[0].date || ""))));
   const due = saved.filter(isDue).length;
-  const d = $("fu-due"); d.className = "fu-due" + (due ? " on" : ""); d.textContent = due ? `${due} client${due === 1 ? "" : "s"} to call back today.` : "";
+  const d = $("fu-due"); const msg = [due ? `${due} client${due === 1 ? "" : "s"} to call back today.` : "", storeFull ? "This device's storage is full, so the last change was not saved. Delete old plans or photos to free space." : ""].filter(Boolean).join(" ");
+  d.className = "fu-due" + (msg ? " on" : ""); d.textContent = msg;
   $("saved-list").innerHTML = rows.length ? rows.map(([p, i]) => { const st = p.status || "thinking"; const dueNow = isDue(p);
     const tier = p.opts && p.tier ? " · " + (TIERS.find(x => x[0] === p.tier) || [, ""])[1] : "";
     const when = st === "booked" ? "Booked" : st === "no" ? "Closed" : dueNow ? `<span class="due-tag">Call back today</span>` : p.followUp ? "Call back " + fmtDate(p.followUp) : "";
@@ -1329,6 +1360,43 @@ $("cal").addEventListener("click", async () => {
   try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Your Aurora MD visits" }); return; } } catch (err) { if (err && err.name === "AbortError") return; }
   const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
+
+// ---------- Before and after photos ----------
+// plan.photos = { before: { img, date }, after: { img, date } }. Photos are shrunk to 900px JPEGs so saved plans fit on the device.
+const PH_SLOTS = [["before", "Before"], ["after", "After"]];
+let phTarget = null;
+function renderPhotos() {
+  const el = $("ba-pick"); if (!el) return; const ph = plan.photos || {};
+  el.innerHTML = PH_SLOTS.map(([k, n]) => { const x = ph[k];
+    return `<div class="ba-slot"><b>${n}</b>${x ? `<img alt="${n} photo" src="${x.img}"><small>${fmtDate(x.date)}</small>` : `<div class="ba-empty">${k === "before" ? "Today, at the consult" : "Add at a check-in visit"}</div>`}
+      <div class="row"><button class="btn btn-sm" data-ph-add="${k}">${x ? "Replace" : "Add photo"}</button>${x ? `<button class="x" data-ph-rm="${k}">Remove</button>` : ""}</div></div>`; }).join("");
+}
+function shrinkPhoto(file) {
+  return new Promise((ok, no) => { const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { const MAX = 900; const k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.72)); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("image")); }; im.src = url; });
+}
+$("ba-pick").addEventListener("click", e => {
+  const a = e.target.closest("[data-ph-add]"); if (a) { phTarget = a.dataset.phAdd; $("ph-file").value = ""; $("ph-file").click(); return; }
+  const r = e.target.closest("[data-ph-rm]"); if (r) { if (!r.dataset.confirm) { r.dataset.confirm = "1"; r.textContent = "Tap again to remove"; return; }
+    if (plan.photos) delete plan.photos[r.dataset.phRm]; store(LS_DRAFT, plan); if (saved.some(p => p.id === plan.id)) upsertSaved(true); renderPhotos(); }
+});
+$("ph-file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; if (!f || !phTarget) return;
+  try { const img = await shrinkPhoto(f); plan.photos = plan.photos || {}; plan.photos[phTarget] = { img, date: today() };
+    store(LS_DRAFT, plan); if (saved.some(p => p.id === plan.id)) upsertSaved(true); renderPhotos(); renderFollowUps(); }
+  catch (err) { const el = $("ba-pick"); el.insertAdjacentHTML("beforeend", `<small style="color:#8A5A00">That photo could not be opened. Try a JPEG or PNG.</small>`); }
+});
+function renderBA() {
+  const sec = $("r-ba-sec"); const ph = plan.photos || {}; sec.hidden = !(ph.before || ph.after); if (sec.hidden) return;
+  const first = plan.name ? plan.name.split(" ")[0] : "";
+  const card = (k, n) => { const x = ph[k];
+    if (x) return `<div class="ba-card"><div class="cap">${n}</div><img alt="${n} photo" src="${x.img}"><small>${fmtDate(x.date)}</small></div>`;
+    return `<div class="ba-card"><div class="cap">${n}</div><div class="ba-ph">${k === "after" ? `Your after photo, at your check-in in ${monthLabel(6, true)}` : "Your starting photo"}</div><small>${k === "after" ? `${first ? first + ", w" : "W"}e will take it together to see your progress.` : ""}</small></div>`; };
+  $("r-ba").innerHTML = card("before", "Before") + card("after", "After");
+}
 
 fillForm(); renderAll();
 })();
