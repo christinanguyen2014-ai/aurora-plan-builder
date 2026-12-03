@@ -302,6 +302,15 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .bk-row { padding-top: 4px; border-top: 1px solid var(--line-soft); }
 .bk-msg { color: #1F6B4A; font-size: 13.5px; font-weight: 600; }
 .bk-msg:empty { display: none; }
+.care-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.care-card { background: var(--white); border: 1px solid #E6DFD0; border-radius: 22px; padding: 22px; display: grid; gap: 12px; align-content: start; }
+.care-card h3 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 500; }
+.care-card .for { margin: 0; color: #3E4848; font-size: 14.5px; }
+.care-card h4 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #6B4E17; border-bottom: 1px solid #E6DFD0; padding-bottom: 6px; }
+.care-card ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 15px; color: #1E2A2B; }
+.care-card ol span { color: #555F5F; font-size: 13.5px; }
+.care-card .note { background: #F6F2EA; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #1E2A2B; margin: 0; }
+.care-fine { font-size: 12.5px; color: #555F5F; margin: 14px 0 0; }
 .client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
 .client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
 .client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
@@ -380,6 +389,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         </div>
         <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Add suggested treatments for these goals</button>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
+        <div class="f" style="gap:6px">Daily care routine <small class="hint">shows on the client roadmap. Picked from the goals until you tap one.</small>
+          <div class="chips" id="care-chips"></div>
+        </div>
         <div class="f" style="gap:6px">Before and after photos <small class="hint">show on the client roadmap and PDF. Photos stay on this device. Get the client's OK first.</small>
           <div class="ba-pick" id="ba-pick"></div>
           <input type="file" accept="image/*" id="ph-file" hidden>
@@ -485,6 +497,12 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <div class="inv-table"><table id="r-table"></table></div>
       <div class="inv-card" id="r-card"></div>
     </div>
+  </div></section>
+
+  <section class="c-band alt" id="r-care-sec" hidden><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your daily care</div><h2>Your at-home routine.</h2><p>Use it every day, and bring it to your next visit so we can adjust it as your skin changes.</p></div>
+    <div class="care-grid" id="r-care"></div>
+    <p class="care-fine">Questions about a product or a reaction? Call or text (949) 998-5501 before your next visit. Stop any product that burns or causes a rash.</p>
   </div></section>
 
   <section class="c-band" id="r-mem-sec" hidden><div class="wrap">
@@ -982,6 +1000,7 @@ function planNoteText() {
   if (plan.notes) out.push("Note: " + plan.notes);
   if (signValid()) out.push("Client signed to accept this plan on " + fmtDate(plan.sign.date));
   const bm = bestMem(); if (bm) out.push(`Membership: ${bm.m.name} ($${bm.m.fee}/mo) would save about ${money(bm.save)} on this plan`);
+  const cr = careIds(); if (cr.length) out.push("Home care: " + cr.map(id => CARE.find(c => c.id === id).name).join(", ") + " routine");
   out.push("Plan by " + provider().name);
   if (plan.phone) out.push("Phone: " + plan.phone);
   out.push("Made with Aurora Plans" + (plan.name ? " for " + plan.name : ""));
@@ -1006,7 +1025,7 @@ async function saveToBoulevard() {
 }
 $("bv-note").addEventListener("click", saveToBoulevard);
 $("bv-note2").addEventListener("click", saveToBoulevard);
-function renderSaved() { renderFollowUps(); renderPhotos(); }
+function renderSaved() { renderFollowUps(); renderPhotos(); renderCareChips(); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function fillForm() { $("c-prov").value = provider().id; $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
 function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
@@ -1082,6 +1101,7 @@ $("save").addEventListener("click", () => {
 $("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
 // ---------- Client view ----------
 function renderClient() {
+  renderCare();
   $("r-sig").textContent = provider().name + ", " + provider().title;
   renderBA(); renderOptions(); renderClientMem(); renderSign();
   const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
@@ -1449,6 +1469,48 @@ $("bk-file").addEventListener("change", async e => {
   renderAll();
   $("bk-msg").textContent = ok ? `Restored: ${added} new plan${added === 1 ? "" : "s"}, ${newer} updated.${pricesNote}` : "This device's storage is full, so the backup could not be restored. Delete old plans or photos first.";
 });
+
+// ---------- Daily care routines (Aurora MD Routine Cards, Dec 3 2026) ----------
+const CARE = [
+  { id: "aging", name: "Anti-aging", for: "For fine lines, loss of firmness and dull skin.", goals: ["lines", "firm", "neck", "eyes", "prevent", "volume", "glow", "event", "texture", "lips", "jaw"],
+    blocks: [["Morning", ["DP Tri-Phase Cleanser", ["DP Antioxidant Cocktail", "serum"], ["DP Hyla Active", "hydrating serum"], "Rejuran Medi Gel Sunscreen SPF 50"]],
+             ["Night", ["DP Tri-Phase Cleanser", ["ZO Wrinkle + Texture 0.3", "start 2 to 3 nights a week"], ["DP Skin Veneer", "moisturizer"], "DP R.E.R Eye Serum"]],
+             ["Once a week", ["DP Hyla Active 3D Mask"]]] },
+  { id: "pigment", name: "Pigment and sun damage", for: "For dark spots, melasma and uneven tone.", goals: ["tone", "melasma", "pih"],
+    blocks: [["Morning", ["DP Tri-Phase Cleanser", ["DP Brite Lite", "brightening serum"], ["Rejuran Medi Gel Sunscreen SPF 50", "reapply every 2 hours outdoors"]]],
+             ["Night", ["DP Tri-Phase Cleanser", ["ZO Pigment Control Crème", "prescription; use only as your provider directs"], "ZO Retinol Skin Brightener 0.3"]],
+             ["Once a week", ["DP Radiant-C Mask"]]] },
+  { id: "acne", name: "Acne and oily skin", for: "For breakouts, clogged pores and shine.", goals: ["acne"],
+    blocks: [["Morning", ["DP CLR Foam Cleanser", "DP CLR Lotion", "Rejuran Mineral Sunscreen SPF 45"]], ["Night", ["DP CLR Foam Cleanser", "DP CLR Lotion"]], ["Once a week", ["DP CLR Clarifying Mask"]]] },
+  { id: "sensitive", name: "Sensitive skin and redness", for: "For skin that flushes, stings or reacts easily.", goals: [],
+    blocks: [["Morning", ["Rejuran Calming & Soothing Cleanser", "Rejuran Medi Multitasking Serum", "Rejuran Mineral Sunscreen SPF 45"]], ["Night", ["Rejuran Calming & Soothing Cleanser", "Rejuran Medi Intensive Moisturizer"]], ["Once a week", ["Rejuran Recover Soothing Mask"]]] },
+  { id: "scalp", name: "Scalp and hair", for: "For thinning hair, shedding and an unbalanced scalp.", goals: ["hair"],
+    blocks: [["Wash days", ["EXO-GROW Shampoo", "EXO-GROW Conditioner"]], ["Every day", [["EXO-GROW Hair Tonic", "on a dry scalp"], ["Aurora MD Peptide Density Serum", "at night"]]], ["Once a week", ["EXO-GROW Scalp Mask"]]] }
+];
+const CARE_RECOVERY_CATS = ["Neuromodulators", "Neurotoxin areas and packages", "Evolysse filler", "Regenerative PRP", "Dermapen 4 microneedling", "Microneedling enhancements", "Scarlet Pro RF microneedling", "NouvaDerm laser", "PlaDuoPro plasma", "IPL photofacial", "Laser hair reduction"];
+function careIds() {
+  if (Array.isArray(plan.care)) return plan.care.filter(id => CARE.some(c => c.id === id));
+  const ids = CARE.filter(c => c.goals.some(g => plan.goals.includes(g))).map(c => c.id);
+  return ids.slice(0, 2);
+}
+function renderCareChips() {
+  const el = $("care-chips"); if (!el) return; const on = careIds();
+  el.innerHTML = CARE.map(c => `<button class="chip" data-care="${c.id}" aria-pressed="${on.includes(c.id)}">${c.name}</button>`).join("");
+}
+$("care-chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-care]"); if (!b) return; const cur = careIds(); const id = b.dataset.care;
+  plan.care = cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id); store(LS_DRAFT, plan); renderCareChips();
+});
+// Goals change the suggested routine until one is picked by hand.
+["goal-chips", "age-chips"].forEach(id => $(id).addEventListener("click", () => setTimeout(renderCareChips, 0)));
+function renderCare() {
+  const sec = $("r-care-sec"); const ids = careIds(); const recovery = plan.lines.some(l => CARE_RECOVERY_CATS.includes(byId[l.id].cat));
+  sec.hidden = !ids.length && !recovery; if (sec.hidden) return;
+  const item = x => Array.isArray(x) ? `<li>${esc(x[0])} <span>${esc(x[1])}</span></li>` : `<li>${esc(x)}</li>`;
+  $("r-care").innerHTML = ids.map(id => { const c = CARE.find(x => x.id === id);
+    return `<div class="care-card"><div><div class="eyebrow">Your routine</div><h3>${c.name}</h3></div><p class="for">${c.for}</p>${c.blocks.map(([h, xs]) => `<div><h4>${h}</h4><ol>${xs.map(item).join("")}</ol></div>`).join("")}</div>`; }).join("")
+    + (recovery ? `<div class="care-card"><div><div class="eyebrow">After each treatment</div><h3>The first 1 to 2 weeks</h3></div><p class="for">After a peel, laser, microneedling or injectables, use your take-home recovery kit instead of your usual routine.</p><p class="note">Skip retinols, exfoliants and brightening serums until your provider says your skin has healed. Wear SPF every day, even indoors.</p><p class="note">Then go back to ${ids.length ? "your daily routine" : "your usual routine"}.</p></div>` : "");
+}
 
 fillForm(); renderAll();
 })();
