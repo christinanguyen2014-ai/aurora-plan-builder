@@ -271,6 +271,8 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .mem-card .fee { font-size: 14px; color: #6B4E17; font-weight: 600; letter-spacing: .04em; }
 .mem-card .save { font-family: var(--serif); font-size: 34px; color: #1F6B4A; line-height: 1.05; }
 .mem-card p { margin: 0; font-size: 14.5px; color: #3E4848; }
+.perk-list { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 14px; color: #1E2A2B; }
+.perk-list span { color: #1F6B4A; font-weight: 600; }
 .mem-fine { font-size: 12.5px; color: #555F5F; margin: 14px 0 0; max-width: 760px; }
 .sign-box { background: var(--white); border: 1px solid #E6DFD0; border-radius: 22px; padding: 20px; display: grid; gap: 12px; max-width: 640px; }
 .sign-box canvas { width: 100%; height: 180px; border-bottom: 2px solid #0B3B40; touch-action: none; background: #FFFFFF; cursor: crosshair; }
@@ -506,9 +508,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
   </div></section>
 
   <section class="c-band" id="r-mem-sec" hidden><div class="wrap">
-    <div class="c-head"><div class="eyebrow">Aurora Circle membership</div><h2>Save more as a member.</h2><p>Your monthly membership becomes credit you spend on this plan at member prices.</p></div>
+    <div class="c-head"><div class="eyebrow">Aurora Circle membership</div><h2>More value as a member.</h2><p>Your monthly membership becomes credit you spend on this plan at member prices, plus free perks through the year.</p></div>
     <div class="mem-grid" id="r-mem"></div>
-    <p class="mem-fine">Estimate based on this plan and current member pricing. Membership renews monthly and you can cancel anytime with no fee. Member prices replace the plan discount. Treatments require a medical consultation and Good Faith Exam.</p>
+    <p class="mem-fine">Estimate based on this plan, current member pricing and member perks at regular prices. Some perks start after 3 or 6 paid months. Membership renews monthly and you can cancel anytime with no fee. Member prices replace the plan discount. Treatments require a medical consultation and Good Faith Exam.</p>
   </div></section>
 
   <section class="c-band alt" id="r-sign-sec"><div class="wrap">
@@ -999,7 +1001,7 @@ function planNoteText() {
   if (plan.opts) out.push("Other options: " + TIERS.filter(x => x[0] !== plan.tier).map(([k, n]) => `${n} ${money(tierTotals(k).total)}`).join(", "));
   if (plan.notes) out.push("Note: " + plan.notes);
   if (signValid()) out.push("Client signed to accept this plan on " + fmtDate(plan.sign.date));
-  const bm = bestMem(); if (bm) out.push(`Membership: ${bm.m.name} ($${bm.m.fee}/mo) would save about ${money(bm.save)} on this plan`);
+  const bm = bestMem(); if (bm) out.push(`Membership: ${bm.m.name} ($${bm.m.fee}/mo) adds about ${money(bm.value)} in value (${bm.save >= 0 ? "saves " + money(bm.save) : money(-bm.save) + " more"} + ${money(bm.perks)} perks)`);
   const cr = careIds(); if (cr.length) out.push("Home care: " + cr.map(id => CARE.find(c => c.id === id).name).join(", ") + " routine");
   out.push("Plan by " + provider().name);
   if (plan.phone) out.push("Phone: " + plan.phone);
@@ -1310,7 +1312,7 @@ $("saved-list").addEventListener("change", e => {
 const MEMBERSHIPS = [
   { id: "glow", name: "Glow", fee: 99, aes: 99, hs: 0, botox: 11, jeu: 10, dev: 15, evo: 100, perks: "$99 aesthetic credit every month, member toxin pricing, 15% off devices and facials, $100 off each Evolysse syringe, LightStim LED every quarter and no consultation fee." },
   { id: "halo", name: "Halo", fee: 135, aes: 0, hs: 149, dev: 0, evo: 0, perks: "$149 head spa credit every month, member prices on every ritual, a free HF Scalp or Warm Ginger add-on each visit, a scalp Quick Boost every quarter and 15% off retail." },
-  { id: "skye", name: "Skye", fee: 349, aes: 175, hs: 199, botox: 10.5, jeu: 9.5, dev: 20, evo: 150, perks: "$199 head spa credit and $175 aesthetic credit every month, our best toxin pricing, 20% off devices and facials, $150 off each Evolysse syringe, monthly LightStim LED or Microcurrent Facial and 20% off retail." }
+  { id: "skye", name: "Skye", fee: 349, aes: 175, hs: 199, botox: 10.5, jeu: 9.5, dev: 20, evo: 150, perks: "$199 head spa credit and $175 aesthetic credit every month, our best toxin pricing, 20% off devices and facials, $150 off each Evolysse syringe, monthly LightStim LED or Microcurrent Facial, a scalp Quick Boost every quarter, AquaFirmeXS Express twice a year, a NOUVADerm REFRESH Lip treatment and 20 bonus units in your birthday month, priority booking and 20% off retail." }
 ];
 const DEV_CATS = ["Dermapen 4 microneedling", "Microneedling enhancements", "Scarlet Pro RF microneedling", "NouvaDerm laser", "PlaDuoPro plasma", "IPL photofacial", "Laser hair reduction", "AquaFirmeXS facials"];
 const HS_CATS = ["Head spa rituals", "Head spa add-ons"];
@@ -1325,24 +1327,38 @@ function memberLine(l, m) {
   }
   return c.sub;
 }
+// Free member perks over the plan year, at Boulevard prices (Dec 3 2026). "After 3 paid months" perks start in month 4.
+const MEM_PERKS = {
+  glow: [["LightStim LED, every quarter", 3, 50], ["Consultation fee waived", 1, 50]],
+  halo: [["Free HF Scalp or Warm Ginger add-on, each monthly visit", 12, 20], ["Scalp Quick Boost, every quarter", 3, 129]],
+  skye: [["LightStim LED or Microcurrent Facial, monthly", 9, 50], ["Scalp Quick Boost, every quarter", 3, 129], ["AquaFirmeXS Express, twice a year", 2, 199], ["NOUVADerm REFRESH Lip, yearly", 1, 300], ["20 bonus toxin units, birthday month", 1, 210]]
+};
+function perkValue(m) { return (MEM_PERKS[m.id] || []).reduce((a, [, n, v]) => a + n * v, 0); }
 function memTotals(m) {
   const pd = (Number(plan.planDisc) || 0) / 100; let aes = 0, hs = 0;
   plan.lines.forEach(l => { const x = memberLine(l, m); if (HS_CATS.includes(byId[l.id].cat)) hs += x; else aes += x; });
   const total = 12 * m.fee + (m.aes ? Math.max(0, aes - 12 * m.aes) : aes * (1 - pd)) + (m.hs ? Math.max(0, hs - 12 * m.hs) : hs * (1 - pd));
   const unused = (m.aes ? Math.max(0, 12 * m.aes - aes) : 0) + (m.hs ? Math.max(0, 12 * m.hs - hs) : 0);
-  return { m, total, save: totals().total - total, unused };
+  const save = totals().total - total; const perks = perkValue(m);
+  // Net value compares the membership with the plan exactly as quoted (series prices and plan discount included).
+  return { m, total, save, unused, perks, value: save + perks };
 }
-function bestMem() { if (!plan.lines.length) return null; const all = MEMBERSHIPS.map(memTotals).filter(x => x.save > 25).sort((a, b) => b.save - a.save); return all[0] || null; }
+function goodMems() { if (!plan.lines.length) return []; return MEMBERSHIPS.map(memTotals).filter(x => x.value > 25).sort((a, b) => b.value - a.value); }
+function bestMem() { return goodMems()[0] || null; }
 function renderMem() {
   const el = $("mem"); if (!el) return; el.hidden = !plan.lines.length; if (!plan.lines.length) return;
-  const rows = MEMBERSHIPS.map(memTotals); const best = bestMem();
-  el.innerHTML = `<h3>Membership savings</h3><table><tr><th>Plan</th><th>Year as a member</th><th>Compared with this plan</th></tr>${rows.map(r => `<tr><td><b>${r.m.name}</b><br><small>$${r.m.fee}/mo</small></td><td class="num">${money(r.total)}${r.unused > 25 ? `<br><small>${money(r.unused)} credit left to spend</small>` : ""}</td><td class="num ${r.save > 25 ? "good" : "bad"}">${r.save > 25 ? "Saves " + money(r.save) : r.save < -25 ? money(-r.save) + " more" : "About the same"}</td></tr>`).join("")}</table>
-    <small>${best ? `${best.m.name} shows on the client roadmap.` : "No membership saves money on this plan, so none shows on the client roadmap."} Member prices replace the plan discount. Head spa member prices are not counted, so real savings can be higher.</small>`;
+  const rows = MEMBERSHIPS.map(memTotals); const show = goodMems().slice(0, 2).map(x => x.m.name);
+  const diff = r => r.save > 25 ? `<span class="good">saves ${money(r.save)}</span>` : r.save < -25 ? `${money(-r.save)} more` : "about the same";
+  el.innerHTML = `<h3>Membership value</h3><table><tr><th>Plan</th><th>Year as a member</th><th>Free perks</th><th>Net value vs this plan</th></tr>${rows.map(r => `<tr><td><b>${r.m.name}</b><br><small>$${r.m.fee}/mo</small></td><td class="num">${money(r.total)}<br><small>${diff(r)}${r.unused > 25 ? `, ${money(r.unused)} credit left` : ""}</small></td><td class="num">${money(r.perks)}</td><td class="num ${r.value > 25 ? "good" : "bad"}">${r.value > 25 ? "+" + money(r.value) : r.value < -25 ? "−" + money(-r.value) : "even"}</td></tr>`).join("")}</table>
+    <small>${show.length ? `${show.join(" and ")} show${show.length === 1 ? "s" : ""} on the client roadmap.` : "No membership beats this plan, so none shows on the client roadmap."} Net value = plan savings + free perks, compared with this plan at its series prices and plan discount. Retail discounts and head spa member prices are not counted.</small>`;
 }
 function renderClientMem() {
-  const sec = $("r-mem-sec"); const list = MEMBERSHIPS.map(memTotals).filter(x => x.save > 25).sort((a, b) => b.save - a.save).slice(0, 2);
-  sec.hidden = !list.length; if (!list.length) return;
-  $("r-mem").innerHTML = list.map(r => `<div class="mem-card"><div class="fee">${r.m.name.toUpperCase()} · $${r.m.fee} A MONTH</div><h3>${r.m.name} membership</h3><div class="save num">Save about ${money(Math.round(r.save))}</div><p>Your year as a member: <b class="num">${money(r.total)}</b> instead of ${money(totals().total)}.</p><p>${r.m.perks}</p></div>`).join("");
+  const sec = $("r-mem-sec"); const list = goodMems().slice(0, 2);
+  sec.hidden = !list.length; if (!list.length) return; const now = totals().total;
+  $("r-mem").innerHTML = list.map(r => `<div class="mem-card"><div class="fee">${r.m.name.toUpperCase()} · $${r.m.fee} A MONTH</div><h3>${r.m.name} membership</h3><div class="save num">About ${money(Math.round(r.value))} more value</div>
+    <p>Your year as a member: <b class="num">${money(r.total)}</b> ${r.save > 25 ? `instead of ${money(now)}, saving ${money(Math.round(r.save))}` : r.save < -25 ? `instead of ${money(now)}` : `, about the same as your plan`}.</p>
+    <p>Free member perks worth about <b class="num">${money(r.perks)}</b>:</p><ul class="perk-list">${(MEM_PERKS[r.m.id] || []).map(([t, n, v]) => `<li>${t}${n > 1 ? ` (${n}×)` : ""} <span class="num">${money(n * v)}</span></li>`).join("")}</ul>
+    <p>${r.m.perks}</p></div>`).join("");
 }
 
 // ---------- Client sign-off ----------
