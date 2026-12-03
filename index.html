@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aurora Plans">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF8F2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0;font:14px/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Aurora Plans</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Layout: consult tool (builder) on ivory with a sticky totals bar; client view is the Aurora MD brand page: teal hero, ivory/cream bands, month-by-month roadmap. */
+:root {
+  --teal: #0B3B40; --teal-deep: #082E32; --teal-soft: #1D5359;
+  --gold: #C9A15B; --gold-dark: #7A5C24;
+  --cream: #F4EFE3; --ivory: #FBF8F2; --sage: #E3EAE4; --white: #FFFFFF;
+  --surface: var(--ivory); --surface-alt: var(--cream); --raised: var(--white);
+  --heading: var(--teal); --ink: #1E2A2B; --ink-muted: #4F5B5C; --ink-faint: #6B7474;
+  --eyebrow: var(--gold-dark); --line: #E6DFD0; --line-soft: #EEE8DC;
+  --chip-on: var(--teal); --chip-on-ink: var(--cream);
+  --warn-bg: #FBF0D9; --warn-ink: #6B4A12;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: Poppins, system-ui, sans-serif;
+  --r-sm: 12px; --r-xl: 20px; --pill: 999px;
+  --shadow: 0 12px 32px rgba(11,59,64,0.10);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --surface: var(--teal); --surface-alt: var(--teal-deep); --raised: var(--teal-soft);
+  --heading: var(--cream); --ink: var(--cream); --ink-muted: #D7DFDA; --ink-faint: #A9B8B4;
+  --eyebrow: var(--gold); --line: rgba(244,239,227,0.2); --line-soft: rgba(244,239,227,0.12);
+  --chip-on: var(--gold); --chip-on-ink: var(--teal);
+  --warn-bg: #3a3320; --warn-ink: #F1DDB0; color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --surface: var(--teal); --surface-alt: var(--teal-deep); --raised: var(--teal-soft);
+  --heading: var(--cream); --ink: var(--cream); --ink-muted: #D7DFDA; --ink-faint: #A9B8B4;
+  --eyebrow: var(--gold); --line: rgba(244,239,227,0.2); --line-soft: rgba(244,239,227,0.12);
+  --chip-on: var(--gold); --chip-on-ink: var(--teal);
+  --warn-bg: #3a3320; --warn-ink: #F1DDB0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--surface); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; color: var(--heading); margin: 0; text-wrap: balance; line-height: 1.05; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--eyebrow); }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--surface); }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
+.brand { display: flex; flex-direction: column; line-height: 1; }
+.brand b { font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--heading); }
+.brand span { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--eyebrow); margin-top: 4px; }
+.seg { display: inline-flex; background: var(--surface-alt); border: 1px solid var(--line); border-radius: var(--pill); padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 8px 16px; border-radius: var(--pill); font-weight: 600; font-size: 13px; color: var(--ink-muted); }
+.seg button[aria-pressed="true"] { background: var(--teal); color: var(--cream); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { background: var(--gold); color: var(--teal); } }
+.btn { border: 1px solid var(--line); background: var(--raised); border-radius: var(--pill); padding: 8px 14px; font-weight: 600; font-size: 13px; color: var(--heading); }
+.btn:hover { transform: translateY(-1px); }
+.btn-gold { background: var(--gold); color: var(--teal); border-color: var(--gold); }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Builder */
+.builder { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; padding-block: 24px 140px; }
+@media (max-width: 900px) { .builder { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel h2 { font-size: 28px; }
+.side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.f input, .f select, .f textarea, .price-in, .qty-in, .disc-in { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 10px; font-weight: 400; font-size: 14px; color: var(--ink); width: 100%; }
+.f textarea { min-height: 64px; resize: vertical; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: var(--pill); padding: 6px 12px; font-size: 12.5px; color: var(--ink); }
+.lhr-areas { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.lhr-areas .sub-h { font-weight: 600; font-size: 12.5px; color: var(--ink); }
+.lhr-areas .sub-h span { font-weight: 400; color: var(--ink-faint); margin-left: 6px; }
+.tier-row { display: grid; gap: 4px; }
+.tier-n { font-size: 12px; font-weight: 600; color: var(--ink-soft, var(--ink)); }
+.tier-n em { font-style: normal; font-weight: 400; color: var(--ink-faint); margin-left: 4px; }
+.lhr-areas .addon { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink); }
+.lhr-areas .addon input { width: 64px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg, var(--surface)); color: var(--ink); font: inherit; }
+.lhr-areas .addon span { color: var(--ink-faint); }
+.chip.rec[aria-pressed="false"] { border-color: var(--gold, #C9A15B); }
+small.hint { font-weight: 400; color: var(--ink-faint); }
+.to-series { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-faint); }
+.chip-sm { padding: 4px 10px; font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+.search { border: 1px solid var(--line); background: var(--surface); border-radius: var(--pill); padding: 8px 14px; width: 100%; }
+.cat { display: flex; flex-direction: column; gap: 2px; }
+.cat summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; border-bottom: 1px solid var(--line-soft); padding: 6px 0; }
+.cat summary::-webkit-details-marker { display: none; }
+.cat summary::after { content: "+"; color: var(--heading); font-size: 18px; margin-left: 8px; }
+.cat[open] summary::after { content: "−"; }
+.cat summary span { margin-left: auto; font-size: 12px; color: var(--ink-faint); }
+.cat h3 { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--eyebrow); margin: 4px 0; }
+.svc { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+.svc .nm { min-width: 0; }
+.svc .nm b { font-weight: 500; display: block; }
+.svc .nm small { color: var(--ink-faint); font-size: 12px; }
+.add { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--heading); font-size: 18px; line-height: 1; }
+.add:hover { background: var(--teal); color: var(--cream); }
+.banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 14px; padding: 10px 14px; font-size: 13px; }
+
+.plan-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.lines { display: flex; flex-direction: column; gap: 12px; }
+.line { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--surface); display: grid; gap: 10px; }
+.line-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.line-top b { font-weight: 600; font-size: 15px; }
+.line-top small { display: block; color: var(--ink-faint); font-size: 12px; }
+.line-total { text-align: right; font-weight: 600; font-size: 16px; white-space: nowrap; }
+.line-total s { display: block; font-weight: 400; font-size: 12px; color: var(--ink-faint); }
+.line-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.line-fields label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600; color: var(--ink-muted); }
+.months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 560px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mo { border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 5px 0; font-size: 11px; font-weight: 600; color: var(--ink-muted); text-align: center; }
+.mo[aria-pressed="true"] { background: var(--chip-on); border-color: var(--chip-on); color: var(--chip-on-ink); }
+.x { border: 0; background: transparent; color: var(--ink-faint); font-size: 12px; text-decoration: underline; padding: 0; }
+.empty { border: 1px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--ink-muted); }
+
+.totals { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: var(--teal); color: var(--cream); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.totals .wrap { display: flex; gap: 12px 28px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding-block: 12px; }
+.tstats { display: flex; gap: 10px 28px; flex-wrap: wrap; }
+.tstat span { display: block; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.tstat b { font-family: var(--serif); font-size: 26px; font-weight: 600; }
+.tstat s { color: #A9B8B4; font-size: 14px; margin-left: 4px; }
+.pdisc { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #D7DFDA; }
+.pdisc input { width: 70px; border-radius: 10px; border: 1px solid rgba(244,239,227,0.3); background: var(--teal-soft); color: var(--cream); padding: 6px 8px; }
+
+/* Saved plans */
+.saved-list { display: flex; flex-direction: column; gap: 6px; }
+.saved { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+.saved button.link { border: 0; background: none; padding: 0; color: var(--heading); font-weight: 600; text-align: left; }
+
+/* Client roadmap: fixed brand look */
+.client { --c-ink: #1E2A2B; --c-muted: #4F5B5C; background: var(--ivory); color: var(--c-ink); }
+.client h1, .client h2, .client h3 { color: var(--teal); }
+.c-hero { background: var(--teal); color: var(--cream); }
+.c-hero .wrap { padding-block: 56px 48px; display: grid; gap: 18px; }
+.c-hero .eyebrow { color: var(--gold); }
+.c-hero h1 { color: var(--cream); font-size: clamp(42px, 7vw, 76px); line-height: 0.98; }
+.c-hero h1 em { color: var(--gold); }
+.c-hero p { color: #E4E9E4; max-width: 620px; margin: 0; font-size: 16px; }
+.c-meta { display: flex; gap: 8px 28px; flex-wrap: wrap; font-size: 13px; color: #D7DFDA; }
+.c-meta b { color: var(--cream); font-weight: 500; }
+.c-band { padding-block: 56px; }
+.c-band.alt { background: var(--cream); }
+.c-band .wrap { display: grid; gap: 28px; }
+.c-head { display: grid; gap: 10px; }
+.c-head .eyebrow { color: var(--gold-dark); }
+.c-head h2 { font-size: clamp(34px, 5vw, 52px); }
+.c-head p { color: var(--c-muted); margin: 0; max-width: 620px; font-size: 16px; }
+.goal-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.goal { background: var(--white); border: 1px solid #E6DFD0; border-radius: var(--pill); padding: 10px 18px; font-size: 14px; color: var(--teal); font-weight: 500; }
+.notes { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--teal); max-width: 760px; line-height: 1.3; margin: 0; }
+
+.timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .timeline { grid-template-columns: minmax(0, 1fr); } }
+.q { background: var(--white); border: 1px solid #E6DFD0; border-radius: var(--r-xl); padding: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.q-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.q-top .n { font-family: var(--serif); color: var(--gold-dark); font-size: 22px; }
+.q-top h3 { font-size: 28px; }
+.q-sub { font-size: 12px; color: var(--c-muted); margin-top: -8px; }
+.m { border-top: 1px solid #EEE8DC; padding-top: 10px; display: grid; gap: 4px; }
+.book { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 8px 14px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
+.book:hover, .book:focus-visible { filter: brightness(1.1); }
+.inv-card .book { margin-top: 12px; background: var(--gold); color: #1F2A2A; }
+@media print { .book { background: none; color: var(--teal); padding: 0; text-decoration: underline; } }
+.m-h { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+.m-h span { letter-spacing: 0; text-transform: none; color: var(--c-muted); font-weight: 500; }
+.m ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.m li { font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
+.m li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex: none; transform: translateY(-1px); }
+.m .rest { font-size: 13px; color: #6B7474; font-style: italic; }
+
+.tx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .tx-grid { grid-template-columns: minmax(0, 1fr); } }
+.tx { background: var(--white); border: 1px solid #E6DFD0; border-radius: var(--r-xl); padding: 24px; display: grid; gap: 8px; align-content: start; }
+.tx .eyebrow { color: var(--gold-dark); font-size: 11px; }
+.tx h3 { font-size: 28px; }
+.tx p { margin: 0; color: var(--c-muted); font-size: 14.5px; }
+.tx .facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--teal); font-weight: 500; }
+
+.invest { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .invest { grid-template-columns: minmax(0, 1fr); } }
+.inv-table { background: var(--white); border: 1px solid #E6DFD0; border-radius: var(--r-xl); padding: 8px 22px; overflow-x: auto; }
+.inv-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.inv-table td { padding: 12px 0; border-bottom: 1px solid #EEE8DC; vertical-align: top; }
+.inv-table tr:last-child td { border-bottom: 0; }
+.inv-table td:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+.inv-table small { color: var(--c-muted); display: block; font-size: 12.5px; }
+.inv-table s { color: #6B7474; font-size: 12.5px; display: block; }
+.inv-card { background: var(--teal); color: var(--cream); border-radius: var(--r-xl); padding: 28px; display: grid; gap: 16px; }
+.inv-card .eyebrow { color: var(--gold); }
+.inv-card .big { font-family: var(--serif); font-size: 56px; line-height: 1; font-weight: 500; }
+.inv-card .kv { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(244,239,227,0.2); padding-top: 10px; font-size: 14px; color: #D7DFDA; }
+.inv-card .kv b { color: var(--cream); font-weight: 600; }
+.inv-card .save b { color: var(--gold); }
+.inv-card p { margin: 0; font-size: 13px; color: #D7DFDA; }
+
+.c-close { background: var(--teal-deep); color: var(--cream); }
+.c-close .wrap { padding-block: 56px; display: grid; gap: 14px; }
+.c-close h2 { color: var(--cream); font-size: clamp(36px, 5vw, 56px); }
+.c-close p { margin: 0; color: #D7DFDA; max-width: 640px; }
+.c-close .sig { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--gold); }
+.c-close .fine { font-size: 12px; color: #A9B8B4; }
+.client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
+.client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
+.client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
+.ptable { width: 100%; border-collapse: collapse; min-width: 520px; }
+.ptable th { text-align: left; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--eyebrow); padding: 14px 8px 6px; }
+.ptable td { padding: 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.ptable td small { display: block; color: var(--ink-faint); font-size: 12px; }
+.ptable input { width: 110px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 10px; color: var(--ink); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: var(--pill); padding: 2px 8px; background: var(--warn-bg); color: var(--warn-ink); }
+.tag.ok { background: var(--surface-alt); color: var(--heading); border: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+.client-tools .btn-share { background: var(--teal); color: var(--cream); border-color: var(--teal); }
+.client-tools .btn-share[disabled] { opacity: .6; }
+.share-note { font-size: 12px; color: #4F5B5C; }
+@media print {
+  @page { margin: 12mm; }
+  body { background: #FBF8F2 !important; }
+  .topbar, #build-view, #prices-view, .client-tools, .share-note { display: none !important; }
+  #client-view { display: block !important; }
+  .c-band, .c-close, .c-hero, .goal-grid, .tx-grid, .timeline > *, .invest { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style></head><body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><b>Aurora MD</b><span>Aesthetics plan builder</span></div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-build" aria-pressed="true">Build plan</button>
+      <button id="v-client" aria-pressed="false">Client roadmap</button>
+      <button id="v-prices" aria-pressed="false">Price list</button>
+    </div>
+  </div>
+</header>
+
+<main id="builder-view">
+  <div class="wrap builder">
+    <div class="side">
+      <section class="panel" aria-labelledby="h-client">
+        <div><div class="eyebrow">Client</div><h2 id="h-client">Who is this plan for.</h2></div>
+        <label class="f" for="c-name">Client name<input id="c-name" placeholder="e.g. Jessica T."></label>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label class="f" for="c-start">Plan starts<input id="c-start" type="month"></label>
+          <label class="f" for="c-date">Consult date<input id="c-date" type="date"></label>
+        </div>
+        <div class="f" style="gap:6px">Age group <small class="hint">tap to pick the goals most clients this age come in for</small>
+          <div class="chips" id="age-chips"></div>
+        </div>
+        <div class="f" style="gap:6px">Goals
+          <div class="chips" id="goal-chips"></div>
+          <div class="lhr-areas" id="lhr-areas" hidden></div>
+        </div>
+        <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Add suggested treatments for these goals</button>
+        <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
+      </section>
+
+      <section class="panel" aria-labelledby="h-menu">
+        <div><div class="eyebrow">Service menu</div><h2 id="h-menu">Add treatments.</h2></div>
+        <div class="banner" id="sample-banner">Prices marked <b>sample</b> are placeholders until your Boulevard prices are loaded. You can type over any price in the plan.</div>
+        <input class="search" id="q" type="search" placeholder="Search services" aria-label="Search services">
+        <div id="catalog"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-saved">
+        <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Saved plans.</h2></div></div>
+        <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button></div>
+        <div class="saved-list" id="saved-list"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="h-plan">
+      <div class="plan-head">
+        <div><div class="eyebrow">12-month plan</div><h2 id="h-plan">Treatment plan.</h2></div>
+        <small style="color:var(--ink-faint)">Tap months to schedule. Edit any price, quantity or discount.</small>
+      </div>
+      <div class="lines" id="lines"></div>
+    </section>
+  </div>
+
+  <div class="totals" aria-live="polite">
+    <div class="wrap">
+      <div class="tstats">
+        <div class="tstat"><span>Plan total</span><b class="num" id="t-total">$0</b><s class="num" id="t-reg"></s></div>
+        <div class="tstat"><span>Client saves</span><b class="num" id="t-save">$0</b></div>
+        <div class="tstat"><span>About per month</span><b class="num" id="t-month">$0</b></div>
+        <div class="tstat"><span>Visits</span><b class="num" id="t-visits">0</b></div>
+      </div>
+      <div class="row">
+        <label class="pdisc" for="p-disc">Plan discount %<input id="p-disc" type="number" min="0" max="100" step="1" value="0" class="num"></label>
+        <button class="btn btn-gold" id="to-client">Show client roadmap</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<main id="prices-view" hidden>
+  <div class="wrap" style="padding-block:24px 64px;display:grid;gap:20px">
+    <section class="panel">
+      <div class="plan-head">
+        <div><div class="eyebrow">Your menu</div><h2>Price list.</h2></div>
+        <div class="row"><button class="btn btn-sm" id="p-reset">Reset all to original</button></div>
+      </div>
+      <p style="margin:0;color:var(--ink-muted);max-width:680px">When you change a price in Boulevard, change it here too. New plans use these prices right away. Plans you already saved keep the prices they were built with. Changes save in this browser on this device.</p>
+      <input class="search" id="pq" type="search" placeholder="Search services" aria-label="Search price list">
+      <div style="overflow-x:auto"><table class="ptable" id="ptable"></table></div>
+    </section>
+  </div>
+</main>
+
+<main id="client-view" class="client" hidden>
+  <div class="client-tools"><div class="wrap"><span>Client view. Hand the tablet over or turn the screen around.</span><span class="row"><button class="btn btn-sm btn-share" id="share-pdf">Share plan as PDF</button><button class="btn btn-sm" id="back">Back to editing</button></span></div></div>
+  <section class="c-hero"><div class="wrap">
+    <div class="eyebrow">Your aesthetics roadmap</div>
+    <h1 id="r-title">Your year, <em>planned</em>.</h1>
+    <p id="r-lede"></p>
+    <div class="c-meta" id="r-meta"></div>
+  </div></section>
+
+  <section class="c-band"><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your goals</div><h2>What we are working toward.</h2></div>
+    <div class="goal-grid" id="r-goals"></div>
+    <p class="notes" id="r-notes"></p>
+  </div></section>
+
+  <section class="c-band alt"><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Month by month</div><h2>Your year at a glance.</h2><p>Each visit is timed so treatments build on each other. We will adjust the plan together as your skin responds.</p></div>
+    <div class="timeline" id="r-timeline"></div>
+  </div></section>
+
+  <section class="c-band"><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your treatments</div><h2>What each one does for you.</h2></div>
+    <div class="tx-grid" id="r-tx"></div>
+  </div></section>
+
+  <section class="c-band alt"><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your investment</div><h2>One plan, one clear price.</h2></div>
+    <div class="invest">
+      <div class="inv-table"><table id="r-table"></table></div>
+      <div class="inv-card" id="r-card"></div>
+    </div>
+  </div></section>
+
+  <section class="c-close"><div class="wrap">
+    <div class="eyebrow" style="color:var(--gold)">Next step</div>
+    <h2>Your first visit is waiting.</h2>
+    <p>Call or text (949) 998-5501, book online at auroramdspa.com, or ask us to schedule your first visit before you leave today.</p>
+    <div class="sig">Dr. Christina Nguyen, Founder &amp; Medical Director</div>
+    <p class="fine">Aurora MD Aesthetics &amp; Head Spa · 21224 Beach Blvd, 2nd Floor, Huntington Beach, CA 92648. Plan pricing is valid for 30 days from your consult. Treatment timing and units may change based on your response. Individual experiences and results vary. 0% APR payment plans available, subject to eligibility.</p>
+  </div></section>
+</main>
+
+<script>
+(function () {
+"use strict";
+// Service catalog: Aurora MD Boulevard services page, read Dec 2 2026, 8:10 PM.
+const CATS = ["Neuromodulators","Neurotoxin areas and packages","Evolysse filler","Regenerative PRP","Dermapen 4 microneedling","Microneedling enhancements","Scarlet Pro RF microneedling","NouvaDerm laser","PlaDuoPro plasma","IPL photofacial","Laser hair reduction","AquaFirmeXS facials","Head spa rituals","Head spa add-ons","Lashes, brows and makeup","Consultation"];
+const CAT_WHAT = {
+  "Neuromodulators": "Softens frown lines, forehead lines and crow's feet. Results show in 5–7 days and peak at 2 weeks. Softened, not frozen.",
+  "Neurotoxin areas and packages": "Precise neuromodulator placement for one area or a full zone, mapped to the anatomy under your skin. Results show in 5–7 days.",
+  "Evolysse filler": "Restores volume and shape to cheeks, lips, chin, jawline and smile lines. Results are immediate and settle over 2–3 weeks.",
+  "Regenerative PRP": "Uses your own platelets to improve tone, firmness and texture, or to support thicker hair. Radiance in 1–2 weeks, building over 2–3 months.",
+  "Dermapen 4 microneedling": "Smooths scarring, fine lines and uneven texture by stimulating your skin's own repair response. 24–48 hours of redness.",
+  "Microneedling enhancements": "A targeted serum, peel or exosome layered into your microneedling to boost hydration, brightness, clarity or repair.",
+  "Scarlet Pro RF microneedling": "Radiofrequency microneedling that lifts and firms skin, safe for all skin tones. 24–48 hours of redness.",
+  "NouvaDerm laser": "1927nm thulium laser for sun damage, texture, acne scarring and dullness. Downtime ranges from none to several days, depending on depth.",
+  "PlaDuoPro plasma": "Plasma energy to tighten, resurface and clear skin, from a light refresh to deep resurfacing.",
+  "IPL photofacial": "Alpha Pro 3D IPL clears sun spots, redness, rosacea and visible capillaries. Spots darken and flake off in 7–10 days.",
+  "Laser hair reduction": "Alpha Pro 808nm diode laser with contact cooling, for all skin types. Smooth skin over a series of sessions.",
+  "AquaFirmeXS facials": "Deep cleansing, hydration and clearer pores for an immediate glow, with no downtime.",
+  "Head spa rituals": "Japanese-inspired scalp cleansing and head massage. Your rest between treatments.",
+  "Head spa add-ons": "A finishing touch added to your ritual or treatment.",
+  "Lashes, brows and makeup": "Lash and brow artistry to frame your results.",
+  "Consultation": "A one-on-one visit to map your goals and build your plan."
+};
+const SERVICES = [];
+// Series deposits from Boulevard (series total = deposit + visits x per-visit price).
+const DEPOSITS = {"aq-exp-3": 51, "aq-exp-6": 98, "aq-bes-3": 78, "aq-bes-6": 146, "aq-ult-3": 102, "aq-ult-6": 193, "aq-derive": 91, "pd-s-ref3": 230, "pd-s-ref5": 375, "pd-s-rej3": 460, "pd-add-ref3": 115, "pd-add-rej3": 230, "pd-add-ref5": 200, "pd-eye3": 315, "pd-eye5": 500, "pd-acne3": 180, "pd-acne6": 300, "nv-s-skinref": 220, "nv-add-rn3": 120, "nv-s-renewal": 240, "nv-add-r6": 115, "nv-add-r12": 205, "nv-s-ref3": 110, "nv-s-ref4": 140, "nv-s-ref6": 220, "nv-s-ref12": 410, "nv-s-renew": 240, "nv-scalp10": 290, "nv-scalp12": 320, "nv-s-prp": 300, "nv-add-r4": 75, "sc-6": 360, "sc-3": 190, "sc-fn3": 310, "sc-prp3": 125, "sc-prp6": 240, "sc-hair6": 360, "sc-hair3": 190, "sc-add6": 170, "sc-add3": 95, "ipl-sig6": 190, "ipl-tb6": 330, "ipl-sig3": 100, "ipl-tb3": 175, "prp-hr-11-3": 200, "prp-hr-11-4": 250, "prp-11-s": 140, "prp-hr-2x22-3": 630, "prp-hr-2x22-4": 800, "prp-2x22-s": 420, "prp-hr-22-4": 460, "prp-22-s": 250, "prp-hr-22-3": 370, "prp-11": 80, "prp-22": 145, "prp-2x22": 250, "sr-stack3": 310, "sr-alt6": 290, "renewal12": 540, "dp-face-3": 115, "dp-face-6": 215, "dp-fn-3": 145, "dp-fn-6": 275};
+function S(cat, id, name, price, o) { o = o || {}; SERVICES.push({ id, cat, name, price, dep: DEPOSITS[id] || 0, unit: o.unit || "treatment", qty: o.qty || 1, months: o.months || [0], course: o.course || "", what: o.what || CAT_WHAT[cat] }); }
+const TOX = [0, 4, 8], Q = [0, 3, 6, 9], S3 = [0, 1, 2], S6 = [0, 1, 2, 3, 4, 5], ALL = [0,1,2,3,4,5,6,7,8,9,10,11];
+// Neuromodulators, per unit (Boulevard, Dec 2 2026 afternoon)
+const SER = n => Array.from({ length: n }, (_, i) => i);
+let c = "Neuromodulators";
+S(c, "botox-md", "Botox Cosmetic (MD)", 13, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "botox-ap", "Botox Cosmetic (Advanced Practice)", 13, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "dys-md", "Dysport (MD)", 4.5, { unit: "unit", qty: 100, months: TOX, course: "Every 3–4 months" });
+S(c, "dys-ap", "Dysport (Advanced Practice)", 4.5, { unit: "unit", qty: 100, months: TOX, course: "Every 3–4 months" });
+S(c, "xeo-md", "Xeomin (MD)", 11, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "xeo-ap", "Xeomin (Advanced Practice)", 11, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "jeu-md", "Jeuveau (MD)", 12, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "jeu-ap", "Jeuveau (Advanced Practice)", 12, { unit: "unit", qty: 40, months: TOX, course: "Every 3–4 months" });
+S(c, "jeu-thu", "Toxin Thursday (physician-led)", 10, { unit: "unit", qty: 25, months: TOX, course: "Thursdays" });
+// Areas and packages
+c = "Neurotoxin areas and packages";
+[["tox-gummy","Gummy Smile",75],["tox-lipflip","Lip Flip",100],["tox-brow","Brow Lift",125],["tox-bunny","Bunny Lines",125],["tox-chin","Chin Dimpling",125],["tox-dao","Mouth Corners (DAO)",125],["tox-forehead","Forehead Lines",195],["tox-11s","Frown Lines (11s)",260],["tox-crows","Crow's Feet",299],["tox-lower","Lower Face Package (Lip Flip + Chin + DAO)",300],["tox-upper","Upper Face Package (Forehead + 11s + Crow's Feet)",699]]
+  .forEach(([id, n, p]) => S(c, id, n, p, { months: TOX, course: "Every 3–4 months" }));
+[["tox-temporalis","Temporalis",300],["tox-nefertiti","Nefertiti Lift",425],["tox-masseter","Masseter / Jaw Slimming",600],["tox-trap","Trapezius Contouring",700],["tox-mass-temp","Masseter + Temporalis Package",800],["tox-necklift","Neck Lift Package (Nefertiti + Masseter)",1000]]
+  .forEach(([id, n, p]) => S(c, id, n, p, { months: TOX, course: "Every 4–6 months" }));
+// Evolysse
+c = "Evolysse filler";
+S(c, "evo-1", "Evolysse Treatment Session (1 syringe)", 750, { months: [1], course: "Lasts 6–24 months" });
+S(c, "evo-2", "Evolysse Form (2 syringes)", 1400, { months: [1], course: "Lasts 6–24 months" });
+S(c, "evo-3", "Evolysse Form (3 syringes)", 2000, { months: [1], course: "Lasts 6–24 months" });
+// PRP
+c = "Regenerative PRP";
+S(c, "prp-11", "Cellenis Derma PRP, 11ml kit (skin or hair)", 715, { course: "Single treatment" });
+S(c, "prp-22", "Cellenis Derma PRP, 22ml kit (skin or hair)", 1305, { course: "Single treatment" });
+S(c, "prp-2x22", "Cellenis Derma PRP, two 22ml kits (skin or hair)", 2235, { course: "Single treatment" });
+S(c, "prp-11-s", "Cellenis Derma PRP skin series, 11ml, 2 visits", 605, { months: [0, 1], course: "Series of 2" });
+S(c, "prp-22-s", "Cellenis Derma PRP skin series, 22ml, 2 visits", 1110, { months: [0, 1], course: "Series of 2" });
+S(c, "prp-2x22-s", "Cellenis Derma PRP skin series, two 22ml kits, 2 visits", 1900, { months: [0, 1], course: "Series of 2" });
+[["11","11ml",610,575,695],["22","22ml",1110,1045,1140],["2x22","two 22ml kits",1900,1790,2070]].forEach(([k, n, s3, s4, m]) => {
+  const what = "Your own platelets placed in the scalp to support thicker, healthier hair.";
+  S(c, "prp-hr-" + k + "-3", "PRP hair restoration series, " + n + ", 3 visits", s3, { months: S3, course: "Series of 3, monthly", what });
+  S(c, "prp-hr-" + k + "-4", "PRP hair restoration series, " + n + ", 4 visits", s4, { months: SER(4), course: "Series of 4, monthly", what });
+  S(c, "prp-hr-" + k + "-m", "PRP hair restoration maintenance, " + n, m, { months: [6], course: "Maintenance", what });
+});
+S(c, "prp-hand", "PRP Hand Treatment Add-On", 530, { course: "Add-on" });
+// Dermapen
+c = "Dermapen 4 microneedling";
+[["dp-eye","Eye Area (peri-orbital)",250],["dp-lip","Lip Area (peri-oral)",250],["dp-hands","Hands",275],["dp-scar","Targeted Scar (up to 4 sq in)",300],["dp-neck","Neck",350],["dp-dec","Décolleté",350],["dp-face","Full Face",450],["dp-arms","Arms",450],["dp-scalp","Scalp & Hair Restoration",475],["dp-fn","Full Face + Neck",575],["dp-abd","Stretch Marks (abdomen)",600],["dp-back","Back",600],["dp-thigh","Stretch Marks (thighs)",650],["dp-fnd","Full Face + Neck + Décolleté",675]]
+  .forEach(([id, n, p]) => S(c, id, "Dermapen 4, " + n, p, { months: S3, course: "3–6 sessions, 4 weeks apart" }));
+S(c, "dp-face-3", "Dermapen 4 Full Face series, 3 visits", 345, { months: S3, course: "Series of 3, 4 weeks apart" });
+S(c, "dp-face-6", "Dermapen 4 Full Face series, 6 visits", 325, { months: S6, course: "Series of 6, 4 weeks apart" });
+S(c, "dp-fn-3", "Dermapen 4 Full Face + Neck series, 3 visits", 440, { months: S3, course: "Series of 3, 4 weeks apart" });
+S(c, "dp-fn-6", "Dermapen 4 Full Face + Neck series, 6 visits", 415, { months: S6, course: "Series of 6, 4 weeks apart" });
+c = "Microneedling enhancements";
+[["dp-hyla","Hyla Active 3D Sculptured Mask",75],["dp-ha35","MG-HA35 Hydration Glide",75],["dp-bl","MG-BL Brightening Glide",85],["dp-clr","MG-CLR Clarifying Glide (acne)",90],["dp-ras","MG-R.A.S. Scar Repair Glide",120],["dp-uber","Über Pro Superficial Peel",125],["dp-ber","BER Peel",150],["dp-ubermd","Über MD Spot Peel",150],["dp-exo","MG-EXO-SKIN Exosome",300],["dp-exogrow","MG-EXO-GROW Scalp Exosome",350]]
+  .forEach(([id, n, p]) => S(c, id, n + " Add-On", p, { months: S3, course: "Add to each microneedling visit" }));
+// Scarlet
+c = "Scarlet Pro RF microneedling";
+S(c, "sc-small1", "Scarlet Pro Signature, small area", 400, { course: "Single treatment" });
+S(c, "sc-single", "Scarlet Pro Signature, full face", 750, { course: "Single treatment" });
+S(c, "sc-fn1", "Scarlet Pro Signature, face and neck", 1200, { course: "Single treatment" });
+S(c, "sc-3", "Scarlet Pro series, 3 visits", 575, { months: S3, course: "3 sessions, 4–6 weeks apart" });
+S(c, "sc-6", "Scarlet Pro series, 6 visits", 540, { months: S6, course: "6 sessions, 4–6 weeks apart" });
+S(c, "sc-fn3", "Scarlet Pro series, face + neck, 3 visits", 915, { months: S3, course: "3 sessions, 4–6 weeks apart" });
+S(c, "sc-add", "Scarlet Pro Add-On, additional area", 375, { course: "Add-on" });
+S(c, "sc-add3", "Scarlet Pro Add-On, additional area, 3-visit series", 280, { months: S3, course: "Add-on, series of 3" });
+S(c, "sc-add6", "Scarlet Pro Add-On, additional area, 6-visit series", 255, { months: S6, course: "Add-on, series of 6" });
+S(c, "sc-neck", "Scarlet Pro Add-On, neck", 450, { course: "Add-on" });
+S(c, "sc-small", "Scarlet Pro Add-On, small or scar area (3x5\" or smaller)", 150, { course: "Add-on" });
+S(c, "sc-prp", "Scarlet Pro PRP Add-On, single treatment", 500, { course: "Add-on" });
+S(c, "sc-prp3", "Scarlet Pro PRP Add-On, 3-visit series", 375, { months: S3, course: "Add-on, series of 3" });
+S(c, "sc-prp6", "Scarlet Pro PRP Add-On, 6-visit series", 360, { months: S6, course: "Add-on, series of 6" });
+const HAIR_RF = "Radiofrequency microneedling of the scalp to support thicker, healthier hair.";
+S(c, "sc-hair", "Scarlet Pro RF Hair Support, single scalp treatment", 750, { course: "Single treatment", what: HAIR_RF });
+S(c, "sc-hair3", "Scarlet Pro RF Hair Support series, 3 visits", 575, { months: S3, course: "Series of 3", what: HAIR_RF });
+S(c, "sc-hair6", "Scarlet Pro RF Hair Support series, 6 visits", 540, { months: S6, course: "Series of 6", what: HAIR_RF });
+S(c, "sc-glo", "Scarlet Pro + NouvaGlo Treatment", 1750, { course: "Combination treatment", what: "Radiofrequency microneedling to lift and firm, finished with NouvaGlo laser for an even, luminous surface." });
+const SR = "Scarlet Pro RF microneedling paired with NouvaDerm REFRESH laser to firm, smooth and even skin over one plan.";
+S(c, "sr-stack3", "Scarlet + REFRESH series, stacked, 3 visits", 915, { months: S3, course: "Both treatments each visit", what: SR });
+S(c, "sr-alt6", "Scarlet + REFRESH series, alternating, 6 visits", 430, { months: S6, course: "Alternating visits", what: SR });
+S(c, "renewal12", "The Renewal Collection series, 12 visits", 405, { months: ALL, course: "Monthly for a year", what: "A year of monthly skin renewal visits, combining our energy and laser treatments as your skin changes." });
+// NouvaDerm
+c = "NouvaDerm laser";
+S(c, "nv-refresh", "NouvaDerm REFRESH (micro/light)", 450, { course: "Single treatment" });
+S(c, "nv-renew", "NouvaDerm RENEW (moderate/max)", 950, { course: "Single treatment" });
+S(c, "nv-neck", "NouvaDerm Neck Treatment", 950, { course: "Single treatment" });
+S(c, "nv-lip-ref", "NouvaDerm Lip Treatment, REFRESH", 300, { course: "Single treatment" });
+S(c, "nv-lip-ren", "NouvaDerm Lip Treatment, RENEW", 500, { course: "Single treatment" });
+S(c, "nv-scar-ref", "NouvaDerm Small Area Scar, REFRESH", 150, { course: "Single treatment" });
+S(c, "nv-scar-ren", "NouvaDerm Small Area Scar, RENEW", 200, { course: "Single treatment" });
+S(c, "nv-add", "NouvaDerm Add-On, additional area", 260, { course: "Add-on" });
+S(c, "nv-prp", "NouvaDerm PRP Injection Add-On", 1000, { course: "Add-on" });
+[["nv-s-ref3","NouvaDerm REFRESH series, 3 visits",345,3],["nv-s-ref4","NouvaDerm REFRESH series, 4 visits",325,4],["nv-s-ref6","NouvaDerm REFRESH series, 6 visits",325,6],["nv-s-ref12","NouvaDerm REFRESH series, 12 visits",305,12],["nv-s-skinref","NouvaDerm Skin Refresh series, 6 visits",325,6]]
+  .forEach(([id, n, p, k]) => S(c, id, n, p, { months: SER(k), course: "Series of " + k }));
+S(c, "nv-s-renewal", "NouvaDerm Skin Renewal series, 3 visits", 730, { months: [0, 2, 4], course: "Series of 3" });
+S(c, "nv-s-renew", "NouvaDerm RENEW series, 3 visits", 730, { months: [0, 2, 4], course: "Series of 3" });
+S(c, "nv-s-prp", "NouvaDerm PRP series, 4 visits", 685, { months: SER(4), course: "Series of 4" });
+[["nv-add-r4","REFRESH 4-visit series",170,4],["nv-add-r6","REFRESH 6-visit series",160,6],["nv-add-r12","REFRESH 12-visit series",140,12]]
+  .forEach(([id, n, p, k]) => S(c, id, "NouvaDerm Add-On, additional area, " + n + "", p, { months: SER(k), course: "Add-on" }));
+S(c, "nv-add-rn3", "NouvaDerm Add-On, additional area, RENEW 3-visit series", 355, { months: [0, 2, 4], course: "Add-on" });
+const SCALP_L = "Laser scalp treatment to support thicker, healthier-looking hair.";
+S(c, "nv-grow", "NouvaGrow Scalp Treatment (booster / maintenance)", 650, { course: "Booster or maintenance", what: SCALP_L });
+S(c, "nv-scalp10", "NouvaDerm Scalp Foundation series, 10 visits", 260, { months: SER(10), course: "Series of 10", what: SCALP_L });
+S(c, "nv-scalp12", "NouvaDerm Scalp Renewal series, 12 visits", 240, { months: ALL, course: "Series of 12", what: SCALP_L });
+S(c, "lightstim", "LightStim LED Therapy (stand-alone)", 75, { course: "Single session", what: "Red and near-infrared light to calm skin and support collagen. No downtime." });
+// PlaDuoPro
+c = "PlaDuoPro plasma";
+S(c, "pd-refresh", "PlaDuoPro REFRESH (low energy), single area", 900, { course: "Single treatment" });
+S(c, "pd-rejuv", "PlaDuoPro REJUVENATE (medium energy), single area", 1800, { course: "Single treatment" });
+S(c, "pd-resurf", "PlaDuoPro RESURFACE (high energy), single area", 3600, { course: "Single treatment" });
+S(c, "pd-s-ref3", "PlaDuoPro REFRESH series, 3 visits", 690, { months: S3, course: "Series of 3" });
+S(c, "pd-s-ref5", "PlaDuoPro REFRESH series, 5 visits", 645, { months: SER(5), course: "Series of 5" });
+S(c, "pd-s-rej3", "PlaDuoPro REJUVENATE series, 3 visits", 1380, { months: [0, 2, 4], course: "Series of 3" });
+const EYE = "Plasma tightening for hooded lids, crepey under-eyes and fine lines around the eyes.";
+S(c, "pd-eye", "PlaDuoPro Plasma Eye Revival", 1200, { course: "Single treatment", what: EYE });
+S(c, "pd-eye3", "PlaDuoPro Plasma Eye Revival series, 3 visits", 915, { months: S3, course: "Series of 3", what: EYE });
+S(c, "pd-eye5", "PlaDuoPro Plasma Eye Revival series, 5 visits", 860, { months: SER(5), course: "Series of 5", what: EYE });
+const ACNE = "Argon plasma to calm active breakouts and clear congested skin.";
+S(c, "pd-acne", "PlaDuoPro Clear Skin, acne (Argon)", 700, { course: "Single treatment", what: ACNE });
+S(c, "pd-acne3", "PlaDuoPro Clear Skin series, 3 visits", 540, { months: S3, course: "Series of 3", what: ACNE });
+S(c, "pd-acne6", "PlaDuoPro Clear Skin series, 6 visits", 450, { months: S6, course: "Series of 6", what: ACNE });
+S(c, "pd-scarlet", "PlaDuoPro + Scarlet SRF, acne & scarring", 2050, { course: "Combination treatment", what: "Plasma and radiofrequency microneedling together to clear acne and smooth scarring." });
+[["pd-add-ref","additional area (REFRESH)",450],["pd-add-neck","neck",450],["pd-add-rejuv","additional area (REJUVENATE)",900],["pd-add-resurf","additional area (RESURFACE)",1800],["pd-add-scar","focused scar area",240],["pd-add-brow","eyebrow lift (full forehead)",240]]
+  .forEach(([id, n, p]) => S(c, id, "PlaDuoPro Add-On, " + n, p, { course: "Add-on" }));
+S(c, "pd-add-ref3", "PlaDuoPro Add-On, additional area REFRESH, 3-visit series", 345, { months: S3, course: "Add-on" });
+S(c, "pd-add-ref5", "PlaDuoPro Add-On, additional area REFRESH, 5-visit series", 320, { months: SER(5), course: "Add-on" });
+S(c, "pd-add-rej3", "PlaDuoPro Add-On, additional area REJUVENATE, 3-visit series", 690, { months: [0, 2, 4], course: "Add-on" });
+// IPL
+c = "IPL photofacial";
+const TB = "IPL for spots and redness combined with skin tightening for a brighter, firmer look.";
+S(c, "ipl-sig", "IPL Signature, single area", 399, { course: "Single treatment" });
+S(c, "ipl-sig3", "IPL Signature series, 3 visits", 305, { months: S3, course: "3 sessions, 3–4 weeks apart" });
+S(c, "ipl-sig6", "IPL Signature series, 6 visits", 290, { months: S6, course: "6 sessions, 3–4 weeks apart" });
+S(c, "ipl-tb", "IPL Tight & Bright, single area", 700, { course: "Single treatment", what: TB });
+S(c, "ipl-tb3", "IPL Tight & Bright series, 3 visits", 525, { months: S3, course: "3 sessions, 3–4 weeks apart", what: TB });
+S(c, "ipl-tb6", "IPL Tight & Bright series, 6 visits", 495, { months: S6, course: "6 sessions, 3–4 weeks apart", what: TB });
+S(c, "ipl-add", "IPL Signature Add-On, additional area", 200, { course: "Add-on" });
+S(c, "ipl-neck", "IPL Add-On, neck (promo rate)", 200, { course: "Add-on" });
+S(c, "ipl-tb-add", "IPL Tight & Bright Add-On, additional area", 275, { course: "Add-on" });
+// LHR
+c = "Laser hair reduction";
+// Christina's laser hair tier table (Dec 3 2026): per session and a 6-session package.
+const LHR_TIERS = [
+  ["pe", "Petite", 95, 475, ["Upper lip", "Chin", "Sideburns", "Between brows"]],
+  ["s", "Small", 175, 875, ["Bikini line", "Partial face", "Happy trail", "Neck", "Hands and feet"]],
+  ["m", "Medium", 250, 1250, ["Underarms", "Full face", "Abdomen", "Chest", "Half arms", "Shoulders", "Buttocks"]],
+  ["br", "Signature Brazilian", 275, 1375, ["Brazilian"]],
+  ["l", "Large", 350, 1750, ["Lower legs", "Upper legs", "Upper back", "Lower back"]],
+  ["f", "Full", 475, 2375, ["Full legs", "Full arms", "Full back"]]
+];
+// 3-session package: 10% off three single sessions, rounded to the nearest $5 (the 6-session package is about 17% off).
+function lhrP3(single) { return Math.round(single * 3 * 0.9 / 5) * 5; }
+const LHR_WHAT = "Laser hair reduction for smooth, hair-free skin. Sessions are spaced 4–6 weeks apart to catch each hair growth cycle.";
+LHR_TIERS.forEach(([k, n, single, pkg, areas]) => {
+  const ex = areas.join(", ").toLowerCase();
+  S(c, "lhr-" + k + "-1", "Laser hair, " + n + " tier (" + ex + "), single session", single, { unit: "session", course: "Single session", what: LHR_WHAT });
+  const p3 = lhrP3(single);
+  S(c, "lhr-" + k + "-p3", "Laser hair, " + n + " tier (" + ex + "), 3-session package, $" + p3.toLocaleString("en-US"), p3 / 3, { unit: "session", months: S3, course: "3-session package, 4–6 weeks apart", what: LHR_WHAT });
+  SERVICES[SERVICES.length - 1].singleId = "lhr-" + k + "-1";
+  S(c, "lhr-" + k + "-p6", "Laser hair, " + n + " tier (" + ex + "), 6-session package, $" + pkg.toLocaleString("en-US"), pkg / 6, { unit: "session", months: S6, course: "6-session package, 4–6 weeks apart", what: LHR_WHAT });
+  SERVICES[SERVICES.length - 1].singleId = "lhr-" + k + "-1"; // a la carte value: 6 single sessions
+});
+// AquaFirmeXS
+c = "AquaFirmeXS facials";
+S(c, "aq-exp", "AquaFirmeXS Express (40 min)", 199, { course: "Single facial" });
+S(c, "aq-bes", "AquaFirmeXS Bespoke (60 min)", 299, { course: "Single facial" });
+S(c, "aq-ult", "AquaFirmeXS Ultimate (75–90 min)", 399, { course: "Single facial" });
+S(c, "aq-exp-3", "AquaFirmeXS Express series, 3 visits", 153, { months: S3, course: "Series of 3, monthly" });
+S(c, "aq-exp-6", "AquaFirmeXS Express series, 6 visits", 142, { months: S6, course: "Series of 6, monthly" });
+S(c, "aq-bes-3", "AquaFirmeXS Bespoke series, 3 visits", 229, { months: S3, course: "Series of 3, monthly" });
+S(c, "aq-bes-6", "AquaFirmeXS Bespoke series, 6 visits", 214, { months: S6, course: "Series of 6, monthly" });
+S(c, "aq-ult-3", "AquaFirmeXS Ultimate series, 3 visits", 306, { months: S3, course: "Series of 3, monthly" });
+S(c, "aq-ult-6", "AquaFirmeXS Ultimate series, 6 visits", 287, { months: S6, course: "Series of 6, monthly" });
+S(c, "aq-derive", "AquaFirmeXS + DERIVE Hair Support series, 4 visits", 201, { months: [0, 1, 2, 3], course: "Series of 4", what: "Scalp-focused AquaFirmeXS with DERIVE to support healthier, fuller-looking hair." });
+// Head spa rituals
+c = "Head spa rituals";
+S(c, "hs-reset", "Scalp Reset (20 min)", 50, { unit: "ritual", months: Q, course: "20 min", what: "A quick scalp cleanse and massage." });
+S(c, "hs-sig", "Signature Restore Ritual (60 min)", 99, { unit: "ritual", months: Q, course: "60 min", what: "Scalp ritual, hydrating sheet mask and herbal tea. Your quick reset between treatments." });
+S(c, "hs-royal", "Royal Radiant Ritual (90 min)", 149, { unit: "ritual", months: Q, course: "90 min", what: "Hot stone neck and shoulders, 24K gold mask and gua sha, and your choice of tea." });
+S(c, "hs-pep", "Peptide Density Ritual (80 min)", 189, { unit: "ritual", months: [0, 2, 4, 6, 8, 10], course: "80 min", what: "Scalp microcurrent, EXO-Grow mask and Peptide Density Serum for fuller-looking hair." });
+S(c, "hs-crown", "Aurora Crown Ritual (120 min)", 199, { unit: "ritual", months: Q, course: "120 min", what: "Hot stone foot massage and a LightStim red light finish, with tea or champagne." });
+S(c, "hs-ult", "Aurora Ultimate Ritual (130 min)", 249, { unit: "ritual", months: Q, course: "130 min", what: "The full foot spa chair ritual, hot stones, 24K gold mask and LightStim." });
+S(c, "hs-exo", "EXO-GROW Ultra Infusion Ritual (80 min)", 269, { unit: "ritual", months: [0, 2, 4, 6, 8, 10], course: "80 min", what: "EXO-Grow tonic delivered with Ultra+ ultrasound for scalp and hair density." });
+S(c, "hs-glow", "Glow & Crown: Express Facial + Signature Ritual (100 min)", 298, { unit: "ritual", months: Q, course: "100 min", what: "An express facial paired with the Signature Restore scalp ritual." });
+S(c, "hs-foot", "Full Foot Spa Chair Ritual (45 min)", 150, { unit: "ritual", months: Q, course: "45 min", what: "Mineral soak, orange sugar scrub, candle-oil massage and paraffin." });
+// Add-ons
+c = "Head spa add-ons";
+[["Hair Steamer",15],["High Frequency Skin Therapy",15],["High Frequency Scalp Therapy (5 min)",15],["Facial Exfoliation",20],["Warm Ginger Scalp Revitalization",20],["24K Gold Jelly Mask",25],["High Frequency Scalp Therapy (15 min)",25],["Champagne Rinse",25],["Paraffin Hand Wrap + Exfoliation",35],["Paraffin Foot Wrap + Exfoliation",35],["Finish Styling, Short Hair",38],["Foot Massage",50],["Hand Massage",50],["Neck & Shoulder Massage",50],["LightStim Red Light Therapy",50],["Warm Candle Oil Massage (shoulder, hand or foot)",55],["Hot Stone Massage (shoulder, hand or foot)",55],["Finish Styling, Long Hair",65],["Microcurrent Scalp Therapy",65],["Microcurrent Facial Therapy",65],["Foot Spa Chair + Foot & Calf Massage (25 min)",79],["Ultra Device Quick Boost, Scalp",129],["Ultra Device Quick Boost, Face",129]]
+  .forEach(([n, p], i) => S(c, "ao-" + i, n, p, { unit: "add-on", months: Q, course: "Add-on" }));
+// Lashes and makeup
+c = "Lashes, brows and makeup";
+[["lash-nv-fill20","Lash Extensions, Natural Volume 20% Fill",75],["lash-nv-full","Lash Extensions, Natural Volume Full Set",84],["lash-nh-fill20","Lash Extensions, Natural Hybrid 20% Fill",86.25],["lash-fv-fill20","Lash Extensions, Fluffy Volume 20% Fill",100],["lash-nh-full","Lash Extensions, Natural Hybrid Full Set",105],["lash-v-full","Lash Extensions, Volume Full Set",112],["lash-h-fill20","Lash Extensions, Hybrid 20% Fill",115],["lash-nv-fill50","Lash Extensions, Natural Volume 50% Fill",125],["lash-fv-full","Lash Extensions, Fluffy Volume Full Set",133],["lash-h-full","Lash Extensions, Hybrid Full Set",140],["lash-nh-fill50","Lash Extensions, Natural Hybrid 50% Fill",143.75],["lash-fv-fill50","Lash Extensions, Fluffy Volume 50% Fill",175],["lash-fh-full","Lash Extensions, Fluffy Hybrid Full Set",175],["lash-h-fill50","Lash Extensions, Hybrid 50% Fill",201.25],["lash-fh-fill20","Lash Extensions, Fluffy Hybrid 20% Fill",201.25],["mua","Makeup Artistry",220],["lash-lift","Lash Lift & Tint",225],["lash-fh-fill50","Lash Extensions, Fluffy Hybrid 50% Fill",287.5],["pmu-bot-tu","Eyeliner PMU, Bottom Only (1–5 year touch-up)",373.75],["pmu-top-tu","Eyeliner PMU, Top Only (1–5 year touch-up)",498.75],["pmu-bot","Eyeliner PMU, Bottom Only",498.75],["pmu-tb-tu","Eyeliner PMU, Top & Bottom (1–5 year touch-up)",561.25],["pmu-top","Eyeliner PMU, Top Only",623.75],["pmu-brow-tu-ret","Eyebrow PMU, 1–3 Year Touch-Up (returning clients)",623.75],["pmu-tb","Eyeliner PMU, Top & Bottom",748.75],["pmu-brow","Eyebrow PMU, First Treatment",998.75],["pmu-brow-tu-new","Eyebrow PMU, 1–3 Year Touch-Up (new clients)",998.75]]
+  .forEach(([id, n, p]) => S(c, id, n, p, { unit: "service", course: id.indexOf("fill") > -1 ? "Every 2–4 weeks" : "" }));
+S("Consultation", "consult", "Aesthetic, Device, Hair & Wellness Consultation", 50, { unit: "visit", course: "First visit" });
+
+const GOALS = [
+  {id:"lines", label:"Soften lines and wrinkles", svcs:["botox-ap"]},
+  {id:"jaw", label:"Slim the jawline, ease clenching", svcs:["tox-masseter"]},
+  {id:"volume", label:"Restore volume and contour", svcs:["evo-2"]},
+  {id:"firm", label:"Firm and lift skin", svcs:["sc-3"]},
+  {id:"tone", label:"Even tone, sun spots, redness", svcs:["ipl-sig3"]},
+  {id:"melasma", label:"Melasma", svcs:["dp-face-3","aq-bes-3"]},
+  {id:"pih", label:"Dark marks after acne (PIH)", svcs:["dp-face-3","nv-s-ref3"]},
+  {id:"texture", label:"Smoother texture and scars", svcs:["dp-face","nv-s-ref3"]},
+  {id:"acne", label:"Clear acne and breakouts", svcs:["pd-acne3"]},
+  {id:"glow", label:"Glow and hydration", svcs:["aq-bes-3"]},
+  {id:"eyes", label:"Lifted brows, brighter eyes", svcs:["tox-brow","pd-eye"]},
+  {id:"neck", label:"Tighter neck and jawline", svcs:["tox-necklift","sc-fn3","nv-neck"]},
+  {id:"lips", label:"Softer lips and smile", svcs:["tox-lipflip","tox-gummy","nv-lip-ref"]},
+  {id:"shoulders", label:"Slimmer shoulders, less tension", svcs:["tox-trap","hs-royal"]},
+  {id:"event", label:"Event or wedding ready", svcs:["aq-bes-3","botox-ap"]},
+  {id:"prevent", label:"Prevention (20s and 30s)", svcs:[{id:"botox-ap", qty:20}, {id:"aq-exp", months:[0,3,6,9]}, "dp-face-3"]},
+  {id:"hair", label:"Thicker, fuller hair", svcs:["nv-grow","hs-pep"]},
+  {id:"smooth", label:"Laser hair reduction", svcs:[]},
+  {id:"lashes", label:"Fuller lashes and brows", svcs:["lash-lift"]},
+  {id:"relax", label:"Rest and stress relief", svcs:["hs-sig"]}
+];
+
+// Typical goals by age group; picking an age selects these goals (Christina can still toggle any goal).
+const AGES = [
+  {id:"20s", label:"20s", goals:["prevent","acne","glow","smooth","lashes"]},
+  {id:"30s", label:"30s", goals:["prevent","lines","tone","texture","glow","eyes"]},
+  {id:"40s", label:"40s", goals:["lines","firm","tone","eyes","neck","volume"]},
+  {id:"50s", label:"50s", goals:["firm","volume","neck","lines","texture","tone"]},
+  {id:"60s", label:"60s", goals:["firm","volume","neck","texture","tone","hair"]},
+  {id:"70s", label:"70+", goals:["firm","tone","texture","neck","hair","relax"]},
+  {id:"80s", label:"80+", goals:["glow","tone","hair","relax","firm"]}
+];
+const byId = Object.fromEntries(SERVICES.map(s => [s.id, s]));
+// Book-now links: each treatment opens its own service in Aurora's Boulevard online booking (checked against Boulevard 2026-12-03).
+// Key "id@3" / "id@6" is the 3- or 6-visit series of a single treatment. Anything not listed opens its menu category, or a consultation.
+const BLVD = { biz: "d84dda6a-02bb-4dbd-8f0f-86ad4f94beb0", loc: "c53eb079-5ad1-4dcd-8181-425af576fcee" };
+const BOOK_CAT = { NM: "Aesthetics Neuromodulators", NT: "Neurotoxin – Treatment Areas", DP: "Dermapen 4 Microneedling", SC: "Aesthetics RF Microneedling — Scarlet Pro", SR: "Aesthetics- Skin Rejuvenation/Tightening", NV: "Aesthetics Laser — NouvaDerm", PD: "Aesthetics Plasma Pladuopro", IPL: "Aesthetics IPL (Alpha Pro)", LHR: "Aesthetics Laser Hair Reduction (Alpha Pro)", AF: "Advanced Facials", HS: "Head Spa Rituals", FC: "Foot Care", AO: "Add on services", LA: "Lashes", MU: "Makeup", PMU: "Permanent Makeup", CO: "Consultations" };
+const BOOK = Object.fromEntries("botox-md NM 95bbae1f-5803-47a1-a46a-f262d63b2d96|botox-ap NM 26e2aadb-aaa8-4ef4-8379-01cd67cdbfd7|dys-md NM cd64609b-02c1-46b8-b610-1eeaa1c9772b|dys-ap NM 4ff1e443-ab99-4597-b5a7-427c142f4ebd|xeo-md NM 97f80b39-cd1d-4b09-89aa-1ef7d78ca700|xeo-ap NM feb9a52b-7666-47ac-9e78-d39fad6a8767|jeu-md NM ed8afaa0-5781-4179-9b3e-5310fb21e488|jeu-ap NM 78f0852d-8712-41e9-a7fd-e70da30c869d|jeu-thu NM e5eb10da-a58c-4638-bcc7-7061182c87e0|tox-gummy NT f1b23074-d2a0-409f-9593-35e57bfd9fba|tox-lipflip NT 1bc3712d-bcdb-40b4-8ccf-876c3fe65f3e|tox-brow NT 0994dbfe-9361-4cbb-a157-566a09ee49fd|tox-bunny NT b7cd678e-0067-413d-af2f-5a1531a02bf3|tox-chin NT 193edce1-d1ea-423b-aeca-2eee7a99bf18|tox-dao NT defc0b49-b1d0-4d2e-ac0d-34a403de543b|tox-forehead NT 78fc6288-723e-41c7-9555-33df83896272|tox-11s NT c9e75f62-b7fa-42cd-8332-451242d3ec0c|tox-crows NT 3e4ea401-a742-4989-8556-91d0dc7289f3|tox-lower NT 93a9146a-38eb-4a32-b30c-4ed87d85b064|tox-upper NT 7666b695-3ebe-4b4c-ad2c-fd0329ad4369|tox-temporalis NT 85a7c7c5-2f30-4e74-b0dd-002bd2085dbe|tox-nefertiti NT 1d02cedb-116c-4b1d-9386-dc08ce43a2e3|tox-masseter NT 5f5f8040-2227-44bb-a647-06fd9e54177c|tox-trap NT 296619d3-e628-4c07-92ac-3d2672576c88|tox-mass-temp NT 7bbae954-391a-4aae-904b-c223f650752b|tox-necklift NT 0badbdbc-b2c9-4397-902a-72bf55fe54b7|dp-eye DP 3405e908-69ac-4363-be12-d610eb73d0b4|dp-lip DP 955d64ca-105a-48c8-bf5b-c68438a08e4b|dp-neck DP d4103dde-ff2d-4fac-9a75-bc66479305d0|dp-face DP 80c914f7-32e5-4960-b264-657136f34546|dp-scalp DP d463c0a2-a796-4196-8062-59342d94436e|dp-fn DP 05d1c18a-1d6e-4093-a7ac-4b8d68616e5a|dp-face-3 DP 44c3b487-9cb9-4e70-98e6-eb8523fbedfd|dp-face-6 DP 764f2533-d799-4c56-af61-53e7990824ed|dp-fn-3 DP 61fec5e2-d86a-4b35-864c-5e642f284c17|dp-fn-6 DP 23ebbda8-065e-4b58-8f15-7528d1850881|dp-eye@3 DP 763e3800-4eef-41a9-ac07-ecf6a4ec312c|dp-eye@6 DP 3d2ed900-d911-4a7f-b8cb-790224d1ab48|dp-lip@3 DP 2d233573-51a4-41fa-9c83-7f79bad712a9|dp-lip@6 DP 22568041-cd3a-43a0-af82-66406a4228d1|dp-hands@3 DP f91e2457-b70f-4ed2-a26e-4724c8cb896f|dp-hands@6 DP 31f865a7-c3ca-4723-b3ee-6586d4f179a7|dp-scar@3 DP 551d6079-184b-4179-a331-87fa9b027a55|dp-scar@6 DP 05838000-abc8-484a-a3b4-8bc86925d87c|dp-neck@3 DP 1656b14b-8af8-44d7-b386-d8ccce03b62f|dp-neck@6 DP 29920cac-7596-49b0-aac9-26147c606072|dp-dec@3 DP 95e471cb-4052-4c93-b0f3-fd9cac3746bc|dp-dec@6 DP 41372796-06cf-4b6d-ae95-4e94a3246e66|dp-arms@3 DP fc452455-3723-49f9-a011-2a568292d5d0|dp-arms@6 DP 31a50092-12f5-4241-8e85-072af1277454|dp-scalp@3 DP 16f4b08b-ca4f-4417-ad05-e9df6fd4e473|dp-scalp@6 DP 76bab25f-6ea3-4438-919b-007e7117d8b5|dp-abd@3 DP 282336bd-f347-472b-88b2-101a7876c8d2|dp-abd@6 DP 78a52e6b-ce55-40e1-8c31-1f12b4cb438c|dp-back@3 DP e77eb9db-957e-434e-a060-18ed9ff6388a|dp-back@6 DP cc083c38-13c8-49bd-8f02-08925399aab3|dp-thigh@3 DP 5af4e027-9a6d-49db-82c6-eb0d1b50250c|dp-thigh@6 DP 6a7a3b46-aee2-481b-88e0-2528208e6c27|dp-fnd@3 DP c729ba8a-ad43-4b94-b863-d8bcdf70b892|dp-fnd@6 DP 9f5939ce-f031-4da7-ab2f-159fec83d842|sc-small1 SC f1f8b554-9f0a-4514-9f19-f958cf92e3c2|sc-single SC d56e9cc7-5e49-450e-89be-d9d88d05b2c5|sc-fn1 SC 1e6eff61-ebff-4749-ace0-336a575e3fb8|sc-3 SC 44e81167-3e00-4162-9963-659edb59a897|sc-6 SC 5080b952-4d89-4296-8de0-bba6f82b57c6|sc-fn3 SC 3c7098e4-b371-4f9c-bffd-9426a55a690b|sc-add SC 2756d488-e268-43c0-81c0-b50d8588cc5b|sc-add3 SC 5e876997-2365-4639-a282-f49c7e2e138c|sc-add6 SC 05add239-b957-489a-9c1e-3fe195d519ec|sc-neck SC f4ab8a68-aa74-4ab4-9108-5da7d244ce77|sc-small SC f0cfc533-1f1e-4a26-beb3-642ad9ecbfdf|sc-prp SC 5d7c18dc-7284-4d22-a5ca-8a0711959eba|sc-prp3 SC 0d9602ca-6b32-4523-8f33-99606bf29281|sc-prp6 SC 0720cc81-deed-47bb-8a13-313a21e2d0a2|sc-hair SC 67c82992-c530-4ae2-8a84-f3afd733d434|sc-hair3 SC 95ef9514-9f56-4207-8377-0f5aa7bb9dda|sc-hair6 SC dd52b8b4-a275-493d-a3f6-74c7a7bc3085|sc-small1@3 SC b6a66190-49de-498b-b455-93b7902daff4|sc-small1@6 SC a440e6cb-6ee7-42f9-b533-f0e35b38aae1|sr-alt6 SR 568b5185-35cc-4259-a14a-5c2b64f23806|renewal12 SR 3ff4bccc-06e3-4566-b213-68ecf72d60a4|nv-refresh SR 6728ee29-ad27-4b30-a928-5a0d8ae86cb6|nv-renew SR 38f29970-a88e-4c5c-a560-0db090957489|nv-neck SR c5fe9372-61e7-4f0d-9df1-f517bfd71d41|nv-lip-ref SR 329dea80-23b5-4414-9c3b-28769f72c082|nv-lip-ren SR 306ddaf0-9477-4582-ac22-ee366d248be3|nv-scar-ref NV b79ade96-2afd-4f02-8566-9a31f9abcdf2|nv-scar-ren NV 375bc579-9437-4a5f-bde9-2e45d0033fa3|nv-add NV c49b4f21-0990-40b3-b261-a061d32be864|nv-prp NV 533e6272-6463-4b84-beb5-d08eae199238|nv-s-ref3 NV d77244b0-8fe3-465c-b27e-2ab3ef9c11f4|nv-s-ref4 NV 7adb0548-cfae-4d97-bfac-13137ad50917|nv-s-ref6 NV 1c8e47f9-ffa8-43a1-85c8-369a65b02999|nv-s-ref12 NV 6fc6ffc1-ef23-4d1e-a46e-db1fa99c133c|nv-s-skinref NV 12ccaba9-42ba-4f97-8baf-6b2d4fb21d80|nv-s-renewal NV 2a1576df-5e15-4b7f-9999-cef1a47659f1|nv-s-renew NV b2373ac5-29af-4c52-86af-6f7620701b5f|nv-s-prp NV d1aeff6c-cf3c-47c2-99dc-12f79c24bb59|nv-add-r4 NV 4c513875-3735-4015-86bf-866c357dccab|nv-add-r6 NV 35bba8df-b979-4c46-ba1e-5ae63fedbfb6|nv-add-r12 NV ef3da844-d654-43e6-b5ea-3baac03443a0|nv-add-rn3 NV 5c2f1caf-01e6-4bb3-a47b-1ed9a120ecb8|nv-grow NV ef331f59-dca2-4b11-ad97-714040a9e8e6|nv-scalp10 NV 958ceed8-a21d-4a83-8cba-f78d0523bab7|nv-scalp12 NV 414a0836-1187-493c-bbf6-75f5e4f15317|nv-neck@3 NV ae01a173-3c81-4fd1-8c15-691f91d9d1ae|nv-neck@6 NV 90ae9655-0879-4055-886d-e4222461eacc|nv-lip-ref@3 NV 5e22c647-b304-4366-bfbb-5248ecde8ab3|nv-lip-ref@6 NV 48f7f59e-f6fc-4353-abc7-9f3223ada29c|nv-lip-ren@3 NV fd94025c-5f54-4419-8205-3b971a9592a8|nv-lip-ren@6 NV 7748716a-bb17-42fd-b722-fbf473914c6b|nv-scar-ref@3 NV 53a5fd23-9231-4799-9121-71ca688d36b5|nv-scar-ref@6 NV d6b9a978-5723-4f28-bf5a-fa9f2109f8f6|nv-scar-ren@3 NV 61a16bdf-18ff-48d1-bcee-f06e7d2c169a|nv-scar-ren@6 NV 066e84e2-b49d-4e76-b15b-1aad1c9df57c|lightstim SR 460746c1-8216-436f-9e0f-9670f7052179|pd-refresh PD b6a0aa67-f595-4136-9981-8367dc32a250|pd-s-ref3 PD df86ffe1-c5b2-40fb-83e7-d3fe3c79cb47|pd-s-ref5 PD 358edff5-ebdd-4124-80be-e9d6e367623c|pd-s-rej3 PD df761887-0bcf-4855-b523-585c71d1320c|pd-eye PD 5b2efce3-e62f-4de8-b2f9-67c9a862340e|pd-eye3 PD 332890a7-8ebf-49a0-ad82-dceb26af9942|pd-eye5 PD bb8213d1-59ff-4328-bff4-a63d2207f8fa|pd-acne3 PD 99019e6b-2479-495f-be77-bc5bd39ba6d3|pd-acne6 PD a0e76030-d03c-4145-b65b-b37fac3beeee|pd-add-rejuv PD cc52f1f1-9663-4dbe-b939-26e64535020f|pd-add-resurf PD cd9aeb82-c88e-447a-a055-63effc69a588|pd-add-ref3 PD eed80a98-1596-4c28-b68f-77bee79c08db|pd-add-ref5 PD aeef59d3-1e38-4653-a8a4-196f6d6c7e1f|pd-add-rej3 PD c30d14ca-3477-47b2-8c84-8d616722ecdb|ipl-sig IPL c511bf02-75c7-4ec6-99d6-230834a18a3d|ipl-sig3 IPL ba41e9f1-9bfb-4389-8a0f-980172f6e179|ipl-sig6 IPL a73eff5c-2f03-45ec-b5a4-a7c6458cd6da|ipl-tb IPL 12b2ab1b-2aa9-4960-a517-049e45d8fb09|ipl-tb3 IPL fc4803b7-7c22-4e7c-9cc4-147a2516beaa|ipl-tb6 IPL 9063614b-3544-49bc-8c21-3ec8372d73ee|ipl-add IPL f1f330f5-b453-4da0-aca0-49e61340a39e|ipl-neck IPL f479db62-a7e4-44e7-aa1d-9de1f90be7a4|ipl-tb-add IPL 1b3965da-742e-49d8-a1c6-77aaad3f5572|lhr-pe-1 LHR 56f5df1e-b75a-47f3-a895-a18cd49e02f0|lhr-pe-p3 LHR 2dd90b10-09a3-4840-96ce-4e09d85d145f|lhr-pe-p6 LHR ef8eb7cb-118b-4531-bbc0-c9017c22440c|lhr-s-1 LHR 195b3f46-fff3-4b38-b7d5-00aeda45d1d7|lhr-s-p3 LHR 11402783-c648-450f-83c8-a75219215f75|lhr-s-p6 LHR a95b5a66-04bd-40a5-9cf0-daa926dbd3f3|lhr-m-1 LHR 8c10cf6b-93b5-40f5-a37c-2a65a9c32cdb|lhr-m-p3 LHR 8f288e91-826d-4c23-a693-05188f77110a|lhr-m-p6 LHR 997f2892-e922-4ad8-b5b2-4a4774b65931|lhr-br-1 LHR d82d0ca5-7ff3-47a9-9ca6-3a684fd88912|lhr-br-p3 LHR f854cda8-e5ef-49c4-a84c-2eeb245d9c23|lhr-br-p6 LHR d758f009-c01d-4afa-8da1-1fa15a7d07c6|lhr-l-1 LHR 22731323-0a67-4aed-b7d2-c39a2cc6402f|lhr-l-p3 LHR ee43a296-983c-4a57-bdcc-972afcdaed88|lhr-l-p6 LHR 02178a20-855c-4c04-af5e-4548c795b004|lhr-f-1 LHR 2b4320a6-ecca-433f-9934-65d2159ac142|lhr-f-p3 LHR 0a00a13b-35ef-4693-96f3-e0f114bb94b3|lhr-f-p6 LHR 94843b44-f35e-4932-9d74-ac12aa109e80|aq-exp AF 330c82f3-1a52-4073-9ed4-c0f27b3e9a71|aq-bes AF 100e6dbc-d327-4f77-acfe-d8eb8a6c0e58|aq-ult AF 4d6db63c-2558-464e-96f2-e084c6af4bc3|aq-exp-3 AF 214e3fcb-76ba-4a00-9c6e-2190fe1529ca|aq-exp-6 AF 101cb04f-67da-48f7-a436-7539e79d6074|aq-bes-3 AF 9ecad5f9-0c86-4a88-8553-a77e336bc03d|aq-bes-6 AF 9ff1506d-4709-4646-bc96-e5d4cca1412a|aq-ult-3 AF 03f0d110-dbff-44fe-b936-86ee816bf816|aq-ult-6 AF fcf1c563-dcc4-4403-81fe-63ae441713b9|hs-reset HS aedc07cf-7773-4149-95c9-3c0c9b61bd3a|hs-sig HS ed274232-85b3-4340-9eb3-e4c0b74280ed|hs-royal HS feb09c82-ba75-4ed1-9c39-f0156a16cda5|hs-pep HS ca831c8a-df14-4fdc-9c32-f85b17c76f7c|hs-crown HS 618e0223-924c-431d-b3cf-23a9d9785adc|hs-ult HS 14f6bd7f-879e-4444-8291-3dff31d091d8|hs-exo HS 47aa940b-1117-40ca-aec8-9f0edca4a6de|hs-glow HS 649c40a3-cedf-4331-b9e1-27a587806651|hs-foot FC 9dba2441-59c1-4473-86b8-dff148a75ac6|hs-reset@3 HS 64ab02ab-1652-40f6-9f54-20d95b80d277|hs-reset@6 HS 359492dd-fb7c-4af7-8e4b-5f81cf74ee4b|hs-sig@3 HS 8c3a96ef-13b6-4d3b-917c-5955065325d7|hs-sig@6 HS bddc923b-c175-48a4-bd09-9c57e030ea04|hs-royal@3 HS e389a06f-1e80-4899-9499-221263501999|hs-royal@6 HS 23c78e88-8379-47e8-a088-1742f2fcb145|hs-pep@3 HS 964891b3-a4d9-4881-b04b-29f54a547c6f|hs-pep@6 HS d55540c6-eb3b-4f41-b2c6-40894be9758b|hs-crown@3 HS 9a9c28ce-04ac-4b33-996e-46a9c699545b|hs-crown@6 HS 339122ad-3ba7-46f9-baf0-f63e1358d186|hs-ult@3 HS bba37db0-6c86-49e3-9a15-995754b33698|hs-ult@6 HS 593fc0ef-bf1e-477a-83f9-4f367c885d76|hs-exo@3 HS 6a0cb801-31e7-4fff-9b44-a19f123e6a4f|hs-exo@6 HS 25d2c202-e2c8-4519-8cef-dcc657ec714b|hs-glow@3 HS 65143764-df7c-494d-b16e-a55be6b0e2d6|hs-glow@6 HS e827821f-ce28-4cfd-b042-58eadfc17736|hs-foot@3 HS 2322e2ee-6bd5-49fb-8335-4dd187eafdca|hs-foot@6 HS 32952564-4180-4ae6-870a-c819455b7a1c|ao-0 AO b19bd7b7-5c46-44e6-a34b-1e124467e388|ao-1 AO 7867c4e8-a7bc-4eb4-8461-66c8da0df0c2|ao-2 AO d6c8f594-2f3a-48da-8b4d-e9c92895d347|ao-3 AO 760116f1-8536-4927-a6bf-1e932bb55354|ao-4 AO d10e7b39-44a5-4363-bfb6-60e7d231280d|ao-5 AO 35501db2-1ee8-47fb-9cb8-2ea1ee1b328f|ao-6 AO 49a9d033-6f89-4761-ae87-5a7baa59e2e6|ao-7 AO 2159ac8c-1aad-4f57-b73d-b4c4d2cc4e1e|ao-8 AO a88ff0ec-0330-4002-bbbd-b0d8d1014536|ao-9 AO 32af37eb-fe79-4134-8073-c714854c14ad|ao-10 AO 048bdeba-6618-43fd-a384-c6ae8101014d|ao-11 AO 0e56f12e-b527-477b-b680-7575bd477f50|ao-12 AO 0ede83e3-aa0e-4045-97db-925eac202662|ao-13 AO 163fd100-5e5c-4368-b029-27cfc00e380b|ao-14 AO ff547b05-a7e7-4585-9b3f-0e120e8b9846|ao-15 AO e30b56d0-f1db-47ca-8222-5602e98bfe01|ao-16 AO 9897566a-8bf6-463a-8d56-350c1a87a685|ao-17 AO 30fba84f-7e8b-43cf-8305-808bd20158bf|ao-18 AO 3f5223a9-6f98-40bd-9c6b-1d772229cf6d|ao-19 AO b32a3928-c5e5-42e4-a46a-30a9c23c6d69|ao-20 AO 9bab0eb6-66f5-4226-bdb3-6113e5f3bd4a|ao-21 AO e6d97363-d49a-4a49-ab60-dd1fd0562c45|ao-22 AO e23f8217-f9c0-4962-a38d-5b7e21978f7e|lash-nv-fill20 LA 876251ef-9b83-4d4b-a551-ee4302de9cdf|lash-nv-full LA df2b0df9-3f7e-493d-8721-44031cf9de1b|lash-nh-fill20 LA 2a6b1296-15fd-46e1-afa6-25b78a97067c|lash-fv-fill20 LA b7047c60-6b44-40b3-9893-dee7edcc80cc|lash-nh-full LA 66aaff54-bc37-4630-a9e5-4cfe75b12728|lash-v-full LA d877f995-e536-4068-a57f-c12642c7bc96|lash-h-fill20 LA 186aa030-a440-4b41-a828-e637c1d0849c|lash-nv-fill50 LA cbff2861-dfe9-4e45-a298-2204b7182720|lash-fv-full LA cbee7ab2-a155-4270-9271-eb4255d3cb37|lash-h-full LA ff515f18-b7ab-4f99-a6e7-232b2a219aa5|lash-nh-fill50 LA 341e4fe5-ba77-4a38-8bbd-78e9dfd200ce|lash-fv-fill50 LA c16aeebb-ffb2-4801-a1ec-148c284d1d9a|lash-fh-full LA ed61e5fd-478e-4259-8278-67fbf1d723a4|lash-h-fill50 LA f698c5f8-5ef0-4c10-a23a-1c97fbcf63e7|lash-fh-fill20 LA cd9cb887-7c3f-4206-b7d5-2cc096b4584f|lash-fh-fill50 LA e30315b6-db9a-4433-bae8-df70656a3fbb|lash-lift LA 602e1966-520c-41a5-8f01-b4bb7bfeeba8|mua MU 461860dc-148c-4560-8a82-41e3d9a5d744|pmu-bot-tu PMU d8cc3bb6-3940-47d2-a29b-a4cfd22e2a4c|pmu-top-tu PMU 53fe11ea-3382-4c55-a91f-2bd91798b8a6|pmu-bot PMU 493a6f0f-86d1-44f5-960c-f8a35124ccc8|pmu-tb-tu PMU de7199da-1de5-467d-aaa9-85857beb86f5|pmu-top PMU a6801191-45da-47f7-bd1c-0caa00f07aa9|pmu-brow-tu-ret PMU 6d11f9a3-de4e-47ba-9f6b-24c566a90f9c|pmu-tb PMU bbdcb68f-c852-49af-98e6-b616815e39e7|pmu-brow PMU 25cb2487-3686-4492-9909-39e2ee73f377|pmu-brow-tu-new PMU f6175fe9-8dd1-419c-8783-a163b3b7497d|consult CO 6c0f61cd-6af1-4bd6-989e-bf0cfa888c84".split("|").map(r => { const [k, c, u] = r.split(" "); return [k, [c, u]]; }));
+const BOOK_FALLBACK = { "Neuromodulators": "NM", "Neurotoxin areas and packages": "NT", "Dermapen 4 microneedling": "DP", "Microneedling enhancements": "DP", "Scarlet Pro RF microneedling": "SC", "NouvaDerm laser": "NV", "PlaDuoPro plasma": "PD", "IPL photofacial": "IPL", "Laser hair reduction": "LHR", "AquaFirmeXS facials": "AF", "Head spa rituals": "HS", "Head spa add-ons": "AO", "Lashes, brows and makeup": "LA", "Consultation": "CO" };
+const BOOK_CONSULT = { "Regenerative PRP": "a41d36a2-3048-473b-be31-ee7e4a7b0e7c", "Evolysse filler": "f7a63a7d-b4be-407f-ae92-8c0e6a4b5f5c" };
+function blvdUrl(cat, svc) { const path = "/cart/menu" + (cat ? "/" + encodeURIComponent(cat) + (svc ? "/s_" + svc : "") : ""); return `https://dashboard.boulevard.io/booking/businesses/${BLVD.biz}/widget?path=${encodeURIComponent(path)}&locationId=${BLVD.loc}&visitType=SELF_VISIT`; }
+function bookLink(l) {
+  const s = byId[l.id]; const n = l.series ? (l.series.pct === SERIES_PCT[6] ? 6 : 3) : 0;
+  const hit = (n && BOOK[l.id + "@" + n]) || BOOK[l.id];
+  if (hit) return { url: blvdUrl(BOOK_CAT[hit[0]], hit[1]), label: /consult/i.test(s.name) ? "Book consultation" : "Book this treatment" };
+  if (BOOK_CONSULT[s.cat]) return { url: blvdUrl(BOOK_CAT.CO, BOOK_CONSULT[s.cat]), label: "Book a consultation" };
+  const c = BOOK_FALLBACK[s.cat]; return { url: blvdUrl(c ? BOOK_CAT[c] : ""), label: "Book online" };
+}
+// Single treatment -> its series. Series are valued against the single price (a la carte), so their savings show.
+const SERIES_OF = {
+  "aq-exp": ["aq-exp-3","aq-exp-6"], "aq-bes": ["aq-bes-3","aq-bes-6"], "aq-ult": ["aq-ult-3","aq-ult-6"],
+  "dp-face": ["dp-face-3","dp-face-6"], "dp-fn": ["dp-fn-3","dp-fn-6"],
+  "sc-single": ["sc-3","sc-6"], "sc-fn1": ["sc-fn3"], "sc-add": ["sc-add3","sc-add6"], "sc-prp": ["sc-prp3","sc-prp6"], "sc-hair": ["sc-hair3","sc-hair6"],
+  "nv-refresh": ["nv-s-ref3","nv-s-ref4","nv-s-ref6","nv-s-ref12"], "nv-renew": ["nv-s-renew"], "nv-add": ["nv-add-r4","nv-add-r6","nv-add-r12"],
+  "pd-refresh": ["pd-s-ref3","pd-s-ref5"], "pd-rejuv": ["pd-s-rej3"], "pd-eye": ["pd-eye3","pd-eye5"], "pd-acne": ["pd-acne3","pd-acne6"],
+  "ipl-sig": ["ipl-sig3","ipl-sig6"], "ipl-tb": ["ipl-tb3","ipl-tb6"],
+  "prp-11": ["prp-11-s"], "prp-22": ["prp-22-s"], "prp-2x22": ["prp-2x22-s"]
+};
+LHR_TIERS.forEach(([k]) => { SERIES_OF["lhr-" + k + "-1"] = ["lhr-" + k + "-p3", "lhr-" + k + "-p6"]; });
+Object.entries(SERIES_OF).forEach(([single, list]) => { SERIES_OF[single] = list.filter(id => byId[id] && byId[single]); list.forEach(id => { if (byId[id] && byId[single]) byId[id].singleId = single; }); });
+// Singles with no Boulevard series can still be booked as a series at a standard discount.
+const SERIES_PCT = { 3: 10, 6: 15 };
+const NO_SERIES_CATS = ["Neuromodulators", "Neurotoxin areas and packages", "Evolysse filler", "Consultation"];
+function canCustomSeries(l) { const s = byId[l.id]; return !/^lhr-/.test(l.id) && !s.singleId && !(SERIES_OF[l.id] || []).length && !NO_SERIES_CATS.includes(s.cat) && !/series|package/i.test(s.name); }
+function seriesCost(id, qty) { const s = byId[id]; return (qty || s.qty) * s.price * s.months.length + (s.dep || 0); }
+const ORIGINAL = Object.fromEntries(SERVICES.map(s => [s.id, { price: s.price, qty: s.qty, dep: s.dep }]));
+const LS_PRICES = "aurora-price-list-v5";
+function applyPriceOverrides() {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(LS_PRICES)) || {}; } catch (e) {}
+  SERVICES.forEach(s => { const v = o[s.id]; if (v) { if (v.price != null) s.price = v.price; if (v.qty != null) s.qty = v.qty; if (v.dep != null) s.dep = v.dep; } });
+}
+function savePriceOverrides() {
+  const o = {}; SERVICES.forEach(s => { const g = ORIGINAL[s.id]; if (s.price !== g.price || s.qty !== g.qty || s.dep !== g.dep) o[s.id] = { price: s.price, qty: s.qty, dep: s.dep }; });
+  try { localStorage.setItem(LS_PRICES, JSON.stringify(o)); } catch (e) {}
+}
+applyPriceOverrides();
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTHS_L = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// ---------- State ----------
+const LS_DRAFT = "aurora-plan-draft-v5", LS_SAVED = "aurora-plans-saved-v2";
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function nextMonth() { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function blank() { return { id: uid(), name: "", start: nextMonth(), date: today(), goals: [], notes: "", planDisc: 0, lines: [] }; }
+function example() {
+  const p = blank();
+  p.name = "Example client"; p.goals = ["lines", "firm", "glow"];
+  p.notes = "Natural, refreshed results that build through the year. Softened, not frozen.";
+  p.planDisc = 10;
+  p.lines = ["botox-ap", "sc-3", "aq-bes-6", "hs-sig"].map(mkLine);
+  return p;
+}
+function mkLine(id) { const s = byId[id]; return { key: uid(), id: s.id, qty: s.qty, price: s.price, dep: s.dep || 0, disc: 0, months: s.months.slice() }; }
+function clean(p) { if (p && p.lines) p.lines = p.lines.filter(l => byId[l.id]); return p; }
+let plan = clean(load(LS_DRAFT, null)) || example();
+let saved = load(LS_SAVED, []).map(clean);
+
+// ---------- Math ----------
+const $ = (s) => document.getElementById(s);
+const money = (n) => { const r = Math.round(n * 100) / 100; return "$" + (Number.isInteger(r) ? r.toLocaleString("en-US") : r.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };
+// Extra laser hair areas: the priciest area is full price, each additional area gets plan.lhrAddon % off.
+const LHR_ADDON_DEFAULT = 15;
+function lhrAddonPct() { const v = plan.lhrAddon; return v == null || v === "" ? LHR_ADDON_DEFAULT : Math.min(100, Math.max(0, Number(v) || 0)); }
+function lhrAnchor() { let best = null, bv = -1; plan.lines.forEach(l => { if (!/^lhr-/.test(l.id)) return; const v = (Number(l.qty) || 0) * (Number(l.price) || 0) * l.months.length; if (v > bv) { bv = v; best = l.key; } }); return best; }
+function lhrExtra(l) { return /^lhr-/.test(l.id) && plan.lines.filter(x => /^lhr-/.test(x.id)).length > 1 && l.key !== lhrAnchor() ? lhrAddonPct() : 0; }
+function lineCalc(l) {
+  const s = byId[l.id]; const visits = l.months.length;
+  const qty = Number(l.qty) || 0, price = Number(l.price) || 0;
+  const single = s.singleId && byId[s.singleId];
+  const serSingle = l.series && l.series.single ? Number(l.series.single) || 0 : 0; // custom series: price already holds the series price
+  const listUnit = single ? Math.max(price, single.price) : serSingle ? Math.max(price, serSingle) : Math.max(price, s.reg || 0); // head spa: regular price is the a la carte value
+  const extra = lhrExtra(l);
+  const keep = (1 - (Number(l.disc) || 0) / 100) * (1 - extra / 100);
+  const dep = visits ? (Number(l.dep) || 0) : 0; // series deposit, charged once at the first visit
+  const per = qty * price * keep;
+  return { visits, per, dep: dep * keep, depList: dep, sub: per * visits + dep * keep, list: single ? Math.max(qty * listUnit * visits, qty * price * visits + dep) : qty * listUnit * visits + dep, extra, pkgSave: single ? Math.max(0, qty * single.price * visits - (qty * price * visits + dep)) : serSingle ? Math.max(0, qty * (serSingle - price) * visits) : 0 };
+}
+function totals() {
+  const pd = (Number(plan.planDisc) || 0) / 100;
+  let sub = 0, list = 0; const monthCost = Array(12).fill(0); const visitSet = new Set();
+  plan.lines.forEach(l => { const c = lineCalc(l); sub += c.sub; list += c.list; l.months.forEach((m, i) => { monthCost[m] += (c.per + (i === 0 ? c.dep : 0)) * (1 - pd); visitSet.add(m); }); });
+  const total = sub * (1 - pd);
+  return { total, list, save: Math.max(0, list - total), monthly: total / 12, monthCost, visits: visitSet.size };
+}
+function monthLabel(i, long) { const [y, m] = (plan.start || nextMonth()).split("-").map(Number); const idx = (m - 1 + i) % 12; const yr = y + Math.floor((m - 1 + i) / 12); return (long ? MONTHS_L : MONTHS)[idx] + (long ? " " + yr : ""); }
+
+// ---------- Builder render ----------
+function renderGoals() {
+  const age = AGES.find(a => a.id === plan.age);
+  $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
+  $("goal-chips").innerHTML = GOALS.map(g => `<button class="chip${age && age.goals.includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
+  const on = plan.goals.includes("smooth");
+  $("lhr-areas").hidden = !on;
+  if (on) $("lhr-areas").innerHTML = `<small class="sub-h">Laser hair body areas <span>tap to add an area</span></small><div class="addon">Package <span class="seg" role="group" aria-label="Package size">${["p3", "p6"].map(k => `<button class="chip chip-sm" data-lpkg="${k}" aria-pressed="${lhrPkg() === k}">${k === "p3" ? "3 sessions" : "6 sessions"}</button>`).join("")}</span></div><label class="addon">Each extra area <input id="lhr-addon" class="num" type="number" min="0" max="100" step="1" value="${lhrAddonPct()}"> % off <span>(the priciest area stays full price)</span></label>` + LHR_TIERS.map(([k, n, single, pkg, areas]) => `<div class="tier-row"><span class="tier-n">${n} <em class="num">${money(single)} · 3 for ${money(lhrP3(single))} · 6 for ${money(pkg)}</em></span><div class="chips">${areas.map(a => `<button class="chip chip-sm" data-larea="${a}" aria-pressed="${plan.lines.some(l => /^lhr-/.test(l.id) && l.area === a)}">${a}</button>`).join("")}</div></div>`).join("");
+}
+const openCats = new Set();
+function renderCatalog() {
+  const q = $("q").value.trim().toLowerCase();
+  const anySample = SERVICES.some(s => s.sample);
+  $("sample-banner").hidden = !anySample;
+  $("catalog").innerHTML = CATS.map(c => {
+    const items = SERVICES.filter(s => s.cat === c && (!q || (s.name + " " + c).toLowerCase().includes(q)));
+    if (!items.length) return "";
+    return `<details class="cat"${q || openCats.has(c) ? " open" : ""} data-cat="${c}"><summary><h3>${c}</h3><span>${items.length}</span></summary>` + items.map(s => `<div class="svc"><div class="nm"><b>${s.name}</b><small class="num">${money(s.price)} / ${s.unit}${s.dep ? " + " + money(s.dep) + " deposit" : ""}${s.course ? " · " + s.course : ""}</small></div><button class="add" data-add="${s.id}" aria-label="Add ${s.name}">+</button></div>`).join("") + `</details>`;
+  }).join("") || `<p style="color:var(--ink-faint)">No service matches that search.</p>`;
+}
+function renderLines() {
+  if (!plan.lines.length) { $("lines").innerHTML = `<div class="empty">No treatments yet. Pick goals and tap <b>Add suggested treatments</b>, or add from the service menu.</div>`; return; }
+  $("lines").innerHTML = plan.lines.map(l => {
+    const s = byId[l.id]; const c = lineCalc(l);
+    const months = Array.from({ length: 12 }, (_, i) => `<button class="mo" data-line="${l.key}" data-mo="${i}" aria-pressed="${l.months.includes(i)}" aria-label="${monthLabel(i, true)}">${monthLabel(i)}</button>`).join("");
+    return `<div class="line">
+      <div class="line-top"><div><b>${dispName(l)}</b><small>${s.cat}${l.series ? ` · Series, ${l.series.single ? Math.round((1 - l.price / l.series.single) * 100) : l.series.pct}% off` : s.course ? " · " + s.course : ""}${c.pkgSave > 0.5 ? ` · saves ${money(c.pkgSave)} vs single ${s.unit}s` : ""}${c.extra ? ` · extra area ${c.extra}% off` : ""}</small></div>
+        <div class="line-total num">${money(c.sub)}${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}<small style="display:block;font-weight:400;font-size:12px;color:var(--ink-faint)">${c.visits} visit${c.visits === 1 ? "" : "s"}</small></div></div>
+      ${/^lhr-/.test(l.id) ? `<label class="f" style="max-width:260px">Body area<select data-area="${l.key}"><option value="">Choose an area</option>${LHR_AREAS.map(([a, t]) => `<option value="${a}"${l.area === a ? " selected" : ""}>${a} (${LHR_TIER_NAME[t]})</option>`).join("")}</select></label><label class="f" style="max-width:200px">Package<select data-lpkgline="${l.key}">${[["1", "Single session"], ["p3", "3-session package"], ["p6", "6-session package"]].map(([v, t]) => `<option value="${v}"${l.id.endsWith("-" + v) ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}
+      <div class="line-fields">
+        <label>${cap(s.unit)}s per visit<input class="qty-in num" type="number" min="0" step="1" data-f="qty" data-line="${l.key}" value="${l.qty}"></label>
+        <label>Price per ${s.unit} ($)<input class="price-in num" type="number" min="0" step="0.01" data-f="price" data-line="${l.key}" value="${r2(l.price)}"></label>
+        ${l.dep || s.dep ? `<label>Series deposit ($)<input class="price-in num" type="number" min="0" step="0.01" data-f="dep" data-line="${l.key}" value="${r2(l.dep || 0)}"></label>
+        <label>Series total ($)<input class="price-in num" type="number" min="0" step="0.01" data-f="stotal" data-line="${l.key}" value="${r2(seriesTotal(l))}"></label>` : ""}
+        <label>Discount %<input class="disc-in num" type="number" min="0" max="100" step="1" data-f="disc" data-line="${l.key}" value="${l.disc}"></label>
+      </div>
+      ${(SERIES_OF[l.id] || []).length && !/^lhr-/.test(l.id) ? `<div class="to-series"><span>Switch to a series:</span>${SERIES_OF[l.id].map(id => { const ss = byId[id]; const n = ss.months.length; const cost = seriesCost(id, l.qty); const save = (Number(l.qty) || 1) * (Number(l.price) || 0) * n - cost; return `<button class="chip chip-sm" data-toseries="${l.key}" data-sid="${id}">${n} visits ${money(cost)}${save > 0.5 ? ` · save ${money(save)}` : ""}</button>`; }).join("")}</div>` : ""}
+      ${canCustomSeries(l) ? (l.series ? `<div class="to-series"><span>${l.months.length}-visit series: ${money(l.price)} per ${s.unit} (single ${money(l.series.single || l.price)}).</span><button class="chip chip-sm" data-tosingle="${l.key}">Back to single</button></div>` : `<div class="to-series"><span>Switch to a series:</span>${[3, 6].map(n => { const one = (Number(l.qty) || 1) * (Number(l.price) || 0); const cost = one * n * (1 - SERIES_PCT[n] / 100); return `<button class="chip chip-sm" data-custser="${l.key}" data-n="${n}">${n} visits ${money(cost)} · save ${money(one * n - cost)}</button>`; }).join("")}</div>`) : ""}
+      <div class="months" role="group" aria-label="Months for ${s.name}">${months}</div>
+      <div><button class="x" data-del="${l.key}">Remove</button></div>
+    </div>`;
+  }).join("");
+}
+function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+function seriesTotal(l) { return (Number(l.qty) || 0) * (Number(l.price) || 0) * l.months.length + (Number(l.dep) || 0); }
+// Laser hair areas and the Boulevard size tier each one is billed at.
+const LHR_AREAS = LHR_TIERS.flatMap(([k, n, , , areas]) => areas.map(a => [a, k, n]));
+const LHR_TIER_NAME = Object.fromEntries(LHR_TIERS.map(t => [t[0], t[1]]));
+function lhrPlan(id) { const m = id.match(/-p(\d)$/); return m ? m[1] + "-session package" : "single session"; }
+function lhrPkg() { return plan.lhrPkg === "p3" ? "p3" : "p6"; }
+function dispName(l) { const s = byId[l.id]; if (l.area && /^lhr-/.test(l.id)) return `Laser hair reduction, ${l.area} (${lhrPlan(l.id)})`; return l.series ? `${s.name}, ${l.months.length}-visit series` : s.name; }
+function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+function renderTotals() {
+  const t = totals();
+  $("t-total").textContent = money(t.total);
+  $("t-reg").textContent = t.list > t.total + 0.5 ? money(t.list) : "";
+  $("t-save").textContent = money(t.save);
+  $("t-month").textContent = money(t.monthly);
+  $("t-visits").textContent = t.visits;
+}
+function renderSaved() {
+  $("saved-list").innerHTML = saved.length ? saved.map((p, i) => `<div class="saved"><button class="link" data-load="${i}">${esc(p.name || "Untitled plan")}</button><span class="row"><small style="color:var(--ink-faint)">${p.date || ""}</small><button class="x" data-rm="${i}">Delete</button></span></div>`).join("") : `<small style="color:var(--ink-faint)">Saved plans stay in this browser on this device.</small>`;
+}
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function fillForm() { $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
+function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderSaved(); }
+function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); }
+
+// ---------- Builder events ----------
+$("goal-chips").addEventListener("click", e => { const b = e.target.closest("[data-goal]"); if (!b) return; const g = b.dataset.goal; plan.goals = plan.goals.includes(g) ? plan.goals.filter(x => x !== g) : plan.goals.concat(g); renderGoals(); store(LS_DRAFT, plan); });
+$("age-chips").addEventListener("click", e => { const b = e.target.closest("[data-age]"); if (!b) return; const a = AGES.find(x => x.id === b.dataset.age); if (plan.age === a.id) { plan.age = ""; } else { plan.age = a.id; plan.goals = a.goals.slice(); } renderGoals(); store(LS_DRAFT, plan); });
+$("lhr-areas").addEventListener("click", e => {
+  const pk = e.target.closest("[data-lpkg]"); if (pk) { plan.lhrPkg = pk.dataset.lpkg; renderGoals(); store(LS_DRAFT, plan); return; }
+  const b = e.target.closest("[data-larea]"); if (!b) return; const a = LHR_AREAS.find(x => x[0] === b.dataset.larea); if (!a) return;
+  const has = plan.lines.find(l => /^lhr-/.test(l.id) && l.area === a[0]);
+  if (has) plan.lines = plan.lines.filter(l => l !== has);
+  else { const l = mkLine("lhr-" + a[1] + "-" + lhrPkg()); l.area = a[0]; plan.lines.push(l); }
+  renderGoals(); changed(true);
+});
+$("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon") return; plan.lhrAddon = e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(true); });
+$("suggest").addEventListener("click", () => { const have = new Set(plan.lines.map(l => l.id)); plan.goals.forEach(g => (GOALS.find(x => x.id === g) || { svcs: [] }).svcs.forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (!byId[o.id] || have.has(o.id)) return; const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); plan.lines.push(l); have.add(o.id); })); changed(true); });
+$("catalog").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; plan.lines.push(mkLine(b.dataset.add)); changed(true); });
+$("q").addEventListener("input", renderCatalog);
+$("catalog").addEventListener("toggle", e => { const d = e.target; if (!d.dataset || !d.dataset.cat || $("q").value) return; if (d.open) openCats.add(d.dataset.cat); else openCats.delete(d.dataset.cat); }, true);
+$("lines").addEventListener("click", e => {
+  const m = e.target.closest("[data-mo]");
+  if (m) { const l = plan.lines.find(x => x.key === m.dataset.line); const i = +m.dataset.mo; l.months = l.months.includes(i) ? l.months.filter(x => x !== i) : l.months.concat(i).sort((a, b) => a - b); changed(true); return; }
+  const cs = e.target.closest("[data-custser]");
+  if (cs) { const l = plan.lines.find(x => x.key === cs.dataset.custser); const n = +cs.dataset.n; const start = l.months.length ? l.months[0] : 0; l.series = { pct: SERIES_PCT[n], single: l.price }; l.price = r2(l.price * (1 - SERIES_PCT[n] / 100)); l.months = Array.from({ length: n }, (_, i) => start + i).filter(m => m < 12); changed(true); return; }
+  const tsg = e.target.closest("[data-tosingle]");
+  if (tsg) { const l = plan.lines.find(x => x.key === tsg.dataset.tosingle); if (l.series.single) l.price = l.series.single; delete l.series; l.months = [l.months[0] || 0]; changed(true); return; }
+  const ts = e.target.closest("[data-toseries]");
+  if (ts) { const l = plan.lines.find(x => x.key === ts.dataset.toseries); const ns = byId[ts.dataset.sid]; const start = l.months.length ? l.months[0] : 0; l.id = ns.id; l.price = ns.price; l.dep = ns.dep || 0; l.months = ns.months.map(m => m + start).filter(m => m < 12); changed(true); return; }
+  const d = e.target.closest("[data-del]");
+  if (d) { plan.lines = plan.lines.filter(x => x.key !== d.dataset.del); changed(true); }
+});
+$("lines").addEventListener("change", e => {
+  const pk = e.target.dataset.lpkgline;
+  if (pk) { const l = plan.lines.find(x => x.key === pk); const nid = l.id.replace(/-(1|p3|p6)$/, "-" + e.target.value); const ns = byId[nid]; if (ns && nid !== l.id) { const start = l.months.length ? l.months[0] : 0; l.id = nid; l.price = ns.price; l.dep = ns.dep || 0; l.months = ns.months.map(m => m + start).filter(m => m < 12); } renderGoals(); changed(true); return; }
+  const key = e.target.dataset.area; if (!key) return; const l = plan.lines.find(x => x.key === key);
+  const a = LHR_AREAS.find(x => x[0] === e.target.value); l.area = a ? a[0] : "";
+  if (a) { const nid = l.id.replace(/^lhr-[a-z]+-/, "lhr-" + a[1] + "-"); const ns = byId[nid]; if (ns && nid !== l.id) { l.id = nid; l.price = ns.price; l.dep = ns.dep || 0; } }
+  changed(true);
+});
+$("lines").addEventListener("input", e => {
+  const f = e.target.dataset.f; if (!f) return; const l = plan.lines.find(x => x.key === e.target.dataset.line);
+  const v = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value));
+  const box = e.target.closest(".line"); const n = l.months.length, q = Number(l.qty) || 0;
+  const setVal = (k, val) => { const el = box.querySelector(`[data-f="${k}"]`); if (el && el !== e.target) el.value = r2(val); };
+  if (f === "dep") {
+    // Keep the series total the same: a bigger deposit lowers the per-treatment price.
+    const total = seriesTotal(l); l.dep = v;
+    if (n && q) { l.price = Math.max(0, (total - v) / (q * n)); setVal("price", l.price); }
+    setVal("stotal", seriesTotal(l));
+  } else if (f === "stotal") {
+    if (n && q) { l.price = Math.max(0, (v - (Number(l.dep) || 0)) / (q * n)); setVal("price", l.price); }
+  } else {
+    l[f] = v; setVal("stotal", seriesTotal(l));
+  }
+  const c = lineCalc(l);
+  box.querySelector(".line-total").innerHTML = `${money(c.sub)}${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}<small style="display:block;font-weight:400;font-size:12px;color:var(--ink-faint)">${c.visits} visit${c.visits === 1 ? "" : "s"}</small>`;
+  changed(false);
+});
+$("c-name").addEventListener("input", e => { plan.name = e.target.value; store(LS_DRAFT, plan); });
+$("c-notes").addEventListener("input", e => { plan.notes = e.target.value; store(LS_DRAFT, plan); });
+$("c-date").addEventListener("input", e => { plan.date = e.target.value; store(LS_DRAFT, plan); });
+$("c-start").addEventListener("input", e => { if (e.target.value) { plan.start = e.target.value; changed(true); } });
+$("p-disc").addEventListener("input", e => { plan.planDisc = Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(false); });
+$("save").addEventListener("click", () => {
+  const i = saved.findIndex(p => p.id === plan.id); const copy = JSON.parse(JSON.stringify(plan));
+  if (i >= 0) saved[i] = copy; else saved.unshift(copy);
+  store(LS_SAVED, saved); renderSaved();
+  $("save").textContent = "Saved"; setTimeout(() => { $("save").textContent = "Save this plan"; }, 1500);
+});
+$("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
+$("saved-list").addEventListener("click", e => {
+  const l = e.target.closest("[data-load]"); if (l) { plan = JSON.parse(JSON.stringify(saved[+l.dataset.load])); fillForm(); renderAll(); store(LS_DRAFT, plan); window.scrollTo(0, 0); return; }
+  const r = e.target.closest("[data-rm]");
+  if (r) { if (r.dataset.confirm) { saved.splice(+r.dataset.rm, 1); store(LS_SAVED, saved); renderSaved(); } else { r.dataset.confirm = "1"; r.textContent = "Tap again to delete"; } }
+});
+
+// ---------- Client view ----------
+function renderClient() {
+  const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
+  $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
+  $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
+  const dt = plan.date ? new Date(plan.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>Dr. Christina Nguyen</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>`;
+  const goals = plan.goals.map(g => GOALS.find(x => x.id === g)).filter(Boolean);
+  $("r-goals").innerHTML = goals.length ? goals.map(g => `<span class="goal">${g.label}</span>`).join("") : `<span class="goal">A refreshed, natural you</span>`;
+  $("r-notes").textContent = plan.notes ? "“" + plan.notes + "”" : ""; $("r-notes").hidden = !plan.notes;
+
+  const phases = ["Begin", "Build", "Refine", "Maintain"];
+  const pd = (Number(plan.planDisc) || 0) / 100;
+  $("r-timeline").innerHTML = [0, 1, 2, 3].map(q => {
+    const ms = [q * 3, q * 3 + 1, q * 3 + 2];
+    const body = ms.map(m => {
+      const items = plan.lines.filter(l => l.months.includes(m));
+      return `<div class="m"><div class="m-h">${monthLabel(m)}${items.length ? `<span class="num">${money(t.monthCost[m])}</span>` : ""}</div>${items.length ? `<ul>${items.map(l => { const s = byId[l.id]; return `<li>${dispName(l)}${s.unit === "unit" || s.unit === "syringe" || s.unit === "vial" ? ` · ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}` : ""}</li>`; }).join("")}</ul>` : `<div class="rest">Rest and results</div>`}</div>`;
+    }).join("");
+    return `<div class="q"><div class="q-top"><h3>${phases[q]}</h3><span class="n">0${q + 1}</span></div><div class="q-sub">${monthLabel(ms[0])} – ${monthLabel(ms[2])}</div>${body}</div>`;
+  }).join("");
+
+  $("r-tx").innerHTML = plan.lines.map(l => {
+    const s = byId[l.id]; const when = l.months.map(m => monthLabel(m)).join(", ");
+    return `<div class="tx"><div class="eyebrow">${s.cat}</div><h3>${dispName(l)}</h3><p>${s.what}</p><div class="facts"><span>${l.months.length} visit${l.months.length === 1 ? "" : "s"}</span><span>${when}</span></div>${(b => `<a class="book" href="${b.url}" target="_blank" rel="noopener">${b.label} →</a>`)(bookLink(l))}</div>`;
+  }).join("") || `<p>No treatments in this plan yet.</p>`;
+
+  $("r-table").innerHTML = plan.lines.map(l => {
+    const s = byId[l.id]; const c = lineCalc(l);
+    const detail = `${l.months.length} visit${l.months.length === 1 ? "" : "s"}${["unit", "syringe", "vial"].includes(s.unit) ? ` · ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"} each` : ""}${c.dep ? ` · includes ${money(c.dep)} series deposit` : ""}${c.pkgSave > 0.5 ? ` · series saves ${money(c.pkgSave)} vs single ${s.unit}s` : ""}${c.extra ? ` · additional area, ${c.extra}% off` : ""}`;
+    return `<tr><td>${dispName(l)}<small>${detail}</small></td><td class="num">${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}${money(c.sub)}</td></tr>`;
+  }).join("") + (pd > 0 ? `<tr><td>Plan savings<small>${plan.planDisc}% for committing to your full year</small></td><td class="num">−${money(plan.lines.reduce((a, l) => a + lineCalc(l).sub, 0) * pd)}</td></tr>` : "");
+
+  $("r-card").innerHTML = `<div class="eyebrow">Your 12-month plan</div>
+    <div class="big num">${money(t.total)}</div>
+    ${t.save > 0.5 ? `<div class="kv save"><span>You save</span><b class="num">${money(t.save)}</b></div>` : ""}
+    <div class="kv"><span>A la carte value</span><b class="num">${money(t.list)}</b></div>
+    <div class="kv"><span>About per month</span><b class="num">${money(t.monthly)}</b></div>
+    <div class="kv"><span>Visits</span><b class="num">${t.visits}</b></div>
+    <p>0% APR payment plans available, subject to eligibility.</p>
+    <a class="book" href="${blvdUrl("")}" target="_blank" rel="noopener">Book your next visit online →</a>`;
+}
+function renderPrices() {
+  const q = $("pq").value.trim().toLowerCase();
+  $("ptable").innerHTML = CATS.map(c => {
+    const items = SERVICES.filter(s => s.cat === c && (!q || (s.name + " " + c).toLowerCase().includes(q)));
+    if (!items.length) return "";
+    return `<tr><th colspan="5">${c}</th></tr>` + items.map(s => `<tr>
+      <td>${s.name}<small>${s.course}</small></td>
+      <td><label style="font-size:11px;color:var(--ink-muted);display:block">Price per ${s.unit} ($)</label><input class="num" type="number" min="0" step="0.01" data-pid="${s.id}" data-pf="price" value="${s.price}" aria-label="${s.name} price per ${s.unit}"></td>
+      <td><label style="font-size:11px;color:var(--ink-muted);display:block">Default ${s.unit}s</label><input class="num" type="number" min="0" step="1" data-pid="${s.id}" data-pf="qty" value="${s.qty}" aria-label="${s.name} default ${s.unit}s per visit"></td>
+      <td>${s.dep || ORIGINAL[s.id].dep ? `<label style="font-size:11px;color:var(--ink-muted);display:block">Series deposit ($)</label><input class="num" type="number" min="0" step="0.01" data-pid="${s.id}" data-pf="dep" value="${s.dep}" aria-label="${s.name} series deposit"><small class="num">Series total ${money(s.qty * s.price * s.months.length + s.dep)}</small>` : ""}</td>
+      <td>${s.price !== ORIGINAL[s.id].price || s.qty !== ORIGINAL[s.id].qty || s.dep !== ORIGINAL[s.id].dep ? `<span class="tag">Edited</span>` : `<span class="tag ok">Boulevard</span>`}</td></tr>`).join("");
+  }).join("");
+}
+$("pq").addEventListener("input", renderPrices);
+$("ptable").addEventListener("change", e => {
+  const id = e.target.dataset.pid; if (!id) return; const s = byId[id]; const v = Math.max(0, Number(e.target.value) || 0);
+  const pf = e.target.dataset.pf, n = s.months.length;
+  if (pf === "dep" && n && s.qty) { const total = s.qty * s.price * n + (s.dep || 0); s.price = r2(Math.max(0, (total - v) / (s.qty * n))); }
+  s[pf] = v;
+  savePriceOverrides(); renderPrices();
+});
+$("p-reset").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Tap again to reset every price"; return; }
+  delete b.dataset.confirm; b.textContent = "Reset all to original";
+  SERVICES.forEach(s => { Object.assign(s, ORIGINAL[s.id]); });
+  try { localStorage.removeItem(LS_PRICES); } catch (err) {}
+  renderPrices();
+});
+function show(view) {
+  $("builder-view").hidden = view !== "build"; $("client-view").hidden = view !== "client"; $("prices-view").hidden = view !== "prices";
+  $("v-build").setAttribute("aria-pressed", view === "build"); $("v-client").setAttribute("aria-pressed", view === "client"); $("v-prices").setAttribute("aria-pressed", view === "prices");
+  if (view === "client") renderClient();
+  if (view === "prices") renderPrices();
+  if (view === "build") renderCatalog();
+  window.scrollTo(0, 0);
+}
+$("v-prices").addEventListener("click", () => show("prices"));
+$("v-build").addEventListener("click", () => show("build"));
+$("v-client").addEventListener("click", () => show("client"));
+$("to-client").addEventListener("click", () => show("client"));
+$("back").addEventListener("click", () => show("build"));
+
+// Share plan: render the client roadmap into a branded PDF on this device, then open the share sheet
+// (Mail, Messages, AirDrop). Falls back to a download, then to the print dialog. Nothing leaves the device until the user picks where to send it.
+const PDF_LIBS = ["libs/html2canvas.min.js", "libs/jspdf.umd.min.js"];
+function loadScript(src) { return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => no(new Error("load " + src)); document.head.appendChild(el); }); }
+function pdfFill(cv, off) { try { const d = cv.getContext("2d").getImageData(2, Math.min(off + 2, cv.height - 1), 1, 1).data; return [d[0], d[1], d[2]]; } catch (e) { return [251, 248, 242]; } }
+function pdfLinks(pdf, sec, k, ratio, fromPx, toPx, yPt) {
+  const top = sec.getBoundingClientRect().top, left = sec.getBoundingClientRect().left;
+  sec.querySelectorAll("a[href^='http']").forEach(a => { const r = a.getBoundingClientRect(); const t = (r.top - top) * k, b = (r.bottom - top) * k; if (r.width < 1 || t < fromPx - 1 || b > toPx + 1) return;
+    pdf.link((r.left - left) * k * ratio, yPt + (t - fromPx) * ratio, r.width * k * ratio, (b - t) * ratio, { url: a.href }); });
+}
+async function buildPlanPdf() {
+  for (const src of PDF_LIBS) await loadScript(src);
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ unit: "pt", format: "letter", orientation: "portrait" });
+  const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight();
+  const root = $("client-view"); const W = 820;
+  const prevW = root.style.width; root.style.width = W + "px"; root.classList.add("pdf-render");
+  const parts = [...root.querySelectorAll(":scope > section")];
+  let y = 0; const bg = "#FBF8F2";
+  try {
+    for (const sec of parts) {
+      const cv = await html2canvas(sec, { scale: 2, backgroundColor: bg, useCORS: true, logging: false, windowWidth: W });
+      const ratio = PW / cv.width; const h = cv.height * ratio;
+      if (h <= PH) {
+        if (y > 0 && y + h > PH) { pdf.addPage(); y = 0; }
+        if (y === 0) { pdf.setFillColor(251, 248, 242); pdf.rect(0, 0, PW, PH, "F"); }
+        pdf.addImage(cv.toDataURL("image/jpeg", 0.85), "JPEG", 0, y, PW, h, undefined, "FAST"); pdfLinks(pdf, sec, cv.height / sec.getBoundingClientRect().height, ratio, 0, cv.height, y); y += h;
+      } else {
+        // Section taller than a page: slice it between lines of text and cards, never through them.
+        const k = cv.height / sec.getBoundingClientRect().height, top = sec.getBoundingClientRect().top;
+        const atoms = [...sec.querySelectorAll("p,li,h1,h2,h3,h4,small,b,em,span,td,th,tr,.goal,.tx,.m,.inv-card,.timeline > *,.tx-grid > *,.invest > *")].map(e => { const r = e.getBoundingClientRect(); return [(r.top - top) * k, (r.bottom - top) * k]; }).filter(([a, z]) => z > a && z - a < (PH - 28) / ratio * 0.95);
+        const safe = y => !atoms.some(([a, z]) => a < y - 1 && z > y + 1);
+        const cands = [...new Set(atoms.map(([, z]) => Math.ceil(z) + 6))].sort((a, b) => a - b);
+        const TOP = 28; const slicePx = Math.floor((PH - TOP) / ratio); let off = 0, pg = 0;
+        if (y > 0) { pdf.addPage(); y = 0; }
+        while (off < cv.height - 2) {
+          let end = Math.min(off + slicePx, cv.height);
+          if (end < cv.height) { const ok = cands.filter(c => c > off + slicePx * 0.35 && c <= end && safe(c)); if (ok.length) end = ok[ok.length - 1]; }
+          const sh = end - off; const c2 = document.createElement("canvas"); c2.width = cv.width; c2.height = sh;
+          const g = c2.getContext("2d"); g.fillStyle = bg; g.fillRect(0, 0, c2.width, sh); g.drawImage(cv, 0, off, cv.width, sh, 0, 0, cv.width, sh);
+          const sy = pg > 0 ? TOP : 0; if (pg > 0) { pdf.addPage(); }
+          const fill = pdfFill(cv, off); pdf.setFillColor(fill[0], fill[1], fill[2]); pdf.rect(0, 0, PW, PH, "F");
+          pdf.addImage(c2.toDataURL("image/jpeg", 0.85), "JPEG", 0, sy, PW, sh * ratio, undefined, "FAST"); pdfLinks(pdf, sec, k, ratio, off, end, sy); y = sy + sh * ratio; off = end; pg++;
+        }
+      }
+    }
+  } finally { root.style.width = prevW; root.classList.remove("pdf-render"); }
+  const n = pdf.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(107, 116, 116); pdf.text(`Aurora MD Aesthetics & Head Spa · Page ${i} of ${n}`, PW / 2, PH - 10, { align: "center" }); }
+  return pdf.output("blob");
+}
+function pdfFileName() { const nm = (plan.name || "").trim().replace(/[^\w .-]+/g, "").replace(/\s+/g, " "); return `Aurora MD plan${nm ? " - " + nm : ""}.pdf`; }
+$("share-pdf").addEventListener("click", async () => {
+  const b = $("share-pdf"); const label = b.textContent; b.disabled = true; b.textContent = "Preparing PDF…";
+  let blob;
+  try { blob = await buildPlanPdf(); }
+  catch (err) { b.disabled = false; b.textContent = label; window.print(); return; }
+  const file = new File([blob], pdfFileName(), { type: "application/pdf" });
+  const first = plan.name ? plan.name.split(" ")[0] : "";
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Your Aurora MD treatment plan", text: `${first ? "Hi " + first + ", here" : "Here"} is your personalized treatment plan from Aurora MD Aesthetics & Head Spa. Call or text (949) 998-5501 with any questions.` });
+    } else if (window.top !== window) { window.print(); // embedded preview cannot save files
+    } else {
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+  } catch (err) { if (err && err.name !== "AbortError") { const url = URL.createObjectURL(blob); window.open(url, "_blank"); } }
+  finally { b.disabled = false; b.textContent = label; }
+});
+
+fillForm(); renderAll();
+})();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }</script>
+</body>
+</html>
