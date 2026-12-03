@@ -441,7 +441,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <div class="tstats">
         <div class="tstat"><span>Plan total</span><b class="num" id="t-total">$0</b><s class="num" id="t-reg"></s></div>
         <div class="tstat"><span>Client saves</span><b class="num" id="t-save">$0</b></div>
-        <div class="tstat"><span>About per month</span><b class="num" id="t-month">$0</b></div>
+        <div class="tstat"><span>Average per visit</span><b class="num" id="t-month">$0</b></div>
         <div class="tstat"><span>Visits</span><b class="num" id="t-visits">0</b></div>
       </div>
       <div class="row">
@@ -892,7 +892,7 @@ function totals() {
   let sub = 0, list = 0; const monthCost = Array(12).fill(0); const visitSet = new Set();
   plan.lines.forEach(l => { const c = lineCalc(l); const pd = linePd(l); sub += c.sub * (1 - pd); list += c.list; l.months.forEach((m, i) => { monthCost[m] += (c.per + (i === 0 ? c.dep : 0)) * (1 - pd); visitSet.add(m); }); });
   const total = sub;
-  return { total, list, save: Math.max(0, list - total), monthly: total / 12, monthCost, visits: visitSet.size };
+  return { total, list, save: Math.max(0, list - total), monthly: total / 12, perVisit: total / Math.max(1, visitSet.size), monthCost, visits: visitSet.size };
 }
 function monthLabel(i, long) { const [y, m] = (plan.start || nextMonth()).split("-").map(Number); const idx = (m - 1 + i) % 12; const yr = y + Math.floor((m - 1 + i) / 12); return (long ? MONTHS_L : MONTHS)[idx] + (long ? " " + yr : ""); }
 
@@ -953,7 +953,7 @@ function renderTotals() {
   $("t-total").textContent = money(t.total);
   $("t-reg").textContent = t.list > t.total + 0.5 ? money(t.list) : "";
   $("t-save").textContent = money(t.save);
-  $("t-month").textContent = money(t.monthly);
+  $("t-month").textContent = money(t.perVisit);
   $("t-visits").textContent = t.visits;
   renderMem();
 }
@@ -983,7 +983,7 @@ function switchTier(t) { if (!plan.opts || t === plan.tier) return; plan.opts[pl
 function renderTiers() {
   const el = $("tiers"); if (!el) return;
   if (!plan.opts) { el.innerHTML = plan.lines.length > 1 ? `<div class="tier-tools"><button class="btn btn-sm" id="mk-tiers">Make Good / Better / Best options</button><span>Builds three versions of this plan at different budgets. Edit each one after.</span></div>` : ""; return; }
-  el.innerHTML = `<div class="tier-row">${TIERS.map(([k, n, d]) => { const t = tierTotals(k); return `<button class="tier-btn" data-tier="${k}" aria-pressed="${plan.tier === k}"><b>${n}</b><small>${d} · ${tierLines(k).length} treatment${tierLines(k).length === 1 ? "" : "s"}</small><small class="num">${money(t.total)} · about ${money(t.monthly)}/mo</small></button>`; }).join("")}</div>
+  el.innerHTML = `<div class="tier-row">${TIERS.map(([k, n, d]) => { const t = tierTotals(k); return `<button class="tier-btn" data-tier="${k}" aria-pressed="${plan.tier === k}"><b>${n}</b><small>${d} · ${tierLines(k).length} treatment${tierLines(k).length === 1 ? "" : "s"}</small><small class="num">${money(t.total)} · about ${money(t.perVisit)} per visit</small></button>`; }).join("")}</div>
     <div class="tier-tools"><span>Editing <b>${TIERS.find(x => x[0] === plan.tier)[1]}</b>. Changes here only affect this option.</span><button class="x" id="re-tiers">Rebuild options from this one</button><button class="x" id="no-tiers">Use one plan only</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -998,7 +998,7 @@ function renderOptions() {
   const sec = $("r-opt-sec"); if (!sec) return;
   sec.hidden = !plan.opts; if (!plan.opts) return;
   $("r-opts").innerHTML = TIERS.map(([k, n, d]) => { const t = tierTotals(k); const ls = tierLines(k); const on = plan.tier === k;
-    return `<button class="opt" data-opt="${k}" aria-pressed="${on}"><span class="tag">${on ? "Your choice" : d}</span><h3>${n}</h3><div class="price num">${money(t.total)}</div><div class="per num">About ${money(t.monthly)} a month · ${t.visits} visit${t.visits === 1 ? "" : "s"}</div><ul>${ls.map(l => `<li>${dispName(l)}</li>`).join("")}</ul></button>`; }).join("");
+    return `<button class="opt" data-opt="${k}" aria-pressed="${on}"><span class="tag">${on ? "Your choice" : d}</span><h3>${n}</h3><div class="price num">${money(t.total)}</div><div class="per num">About ${money(t.perVisit)} per visit · ${t.visits} visit${t.visits === 1 ? "" : "s"}</div><ul>${ls.map(l => `<li>${dispName(l)}</li>`).join("")}</ul></button>`; }).join("");
 }
 // ---------- Save to Boulevard notes ----------
 // Builds a plain-text summary of the plan the client chose, copies it, and points to the client's Notes in Boulevard.
@@ -1009,7 +1009,7 @@ function planNoteText() {
   const goals = plan.goals.map(g => (GOALS.find(x => x.id === g) || {}).label).filter(Boolean);
   const out = [];
   out.push(`AURORA 12-MONTH PLAN${tier ? " (" + tier[1] + " option)" : ""}${dt ? ", consult " + dt : ""}`);
-  out.push(`Total ${money(t.total)} (about ${money(t.monthly)}/mo), ${t.visits} visits, starts ${monthLabel(0, true)}${{ full: ", whole plan paid in full by cash or Zelle, " + plan.planDisc + "% off", series: ", series paid by cash or Zelle, " + serPct() + "% off series", visit: ", paid per visit or by card" }[payMode()]}`);
+  out.push(`Total ${money(t.total)} (about ${money(t.perVisit)} per visit), ${t.visits} visits, starts ${monthLabel(0, true)}${{ full: ", whole plan paid in full by cash or Zelle, " + plan.planDisc + "% off", series: ", series paid by cash or Zelle, " + serPct() + "% off series", visit: ", paid per visit or by card" }[payMode()]}`);
   if (goals.length) out.push("Goals: " + goals.join(", "));
   plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
     out.push(`${i + 1}. ${dispName(l)}${["unit", "syringe", "vial"].includes(s.unit) ? `, ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}/visit` : ""} x${l.months.length}: ${l.months.map(m => monthLabel(m)).join(", ")} = ${money(c.sub)}`); });
@@ -1156,12 +1156,12 @@ function renderClient() {
 
   const visitT = perVisitTotal(); const hasSer = plan.lines.some(isSeriesLine);
   const opt = (m, label, sub) => { const v = withPay(m, () => totals().total); return `<button class="pay-opt" data-pay="${m}" aria-pressed="${payMode() === m}"><span>${label}</span><b class="num">${money(v)}</b><small>${sub(v)}</small></button>`; };
-  const payOpts = (Number(plan.planDisc) > 0 || (hasSer && serPct() > 0)) ? `<div class="pay-opts">${Number(plan.planDisc) > 0 ? opt("full", "Whole plan, cash or Zelle", v => `Pay in full, save ${plan.planDisc}% (${money(visitT - v)})`) : ""}${hasSer && serPct() > 0 ? opt("series", "Each series, cash or Zelle", v => `${serPct()}% off series (${money(visitT - v)})`) : ""}${opt("visit", "Per visit or card", () => `About ${money(visitT / 12)} a month`)}</div>` : "";
+  const payOpts = (Number(plan.planDisc) > 0 || (hasSer && serPct() > 0)) ? `<div class="pay-opts">${Number(plan.planDisc) > 0 ? opt("full", "Whole plan, cash or Zelle", v => `Pay in full, save ${plan.planDisc}% (${money(visitT - v)})`) : ""}${hasSer && serPct() > 0 ? opt("series", "Each series, cash or Zelle", v => `${serPct()}% off series (${money(visitT - v)})`) : ""}${opt("visit", "Per visit or card", () => `About ${money(visitT / Math.max(1, totals().visits))} per visit`)}</div>` : "";
   $("r-card").innerHTML = `<div class="eyebrow">Your 12-month plan</div>${payOpts}
     <div class="big num">${money(t.total)}</div>
     ${t.save > 0.5 ? `<div class="kv save"><span>You save</span><b class="num">${money(t.save)}</b></div>` : ""}
     <div class="kv"><span>A la carte value</span><b class="num">${money(t.list)}</b></div>
-    <div class="kv"><span>About per month</span><b class="num">${money(t.monthly)}</b></div>
+    <div class="kv"><span>Average per visit</span><b class="num">${money(t.perVisit)}</b></div>
     <div class="kv"><span>Visits</span><b class="num">${t.visits}</b></div>
     <p>0% APR payment plans available, subject to eligibility.</p>
     <a class="book" href="${blvdUrl("")}" target="_blank" rel="noopener">Book your next visit online →</a>`;
@@ -1386,7 +1386,7 @@ function renderClientMem() {
 function signValid() { const sg = plan.sign; return !!(sg && sg.img && sg.tier === (plan.tier || "") && Math.abs(sg.total - totals().total) < 0.5); }
 function renderSign() {
   const t = totals(); const tier = plan.opts ? TIERS.find(x => x[0] === plan.tier) : null; const nm = plan.name || "the client";
-  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${{ full: "with the whole plan paid in full by cash or Zelle", series: "with each series paid by cash or Zelle", visit: `paid per visit or by card (about ${money(t.monthly)} a month)` }[payMode()]}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
+  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${{ full: "with the whole plan paid in full by cash or Zelle", series: "with each series paid by cash or Zelle", visit: `paid per visit or by card (about ${money(t.perVisit)} per visit)` }[payMode()]}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
   const box = $("sign-box"); const sg = plan.sign;
   if (signValid()) {
     box.innerHTML = `<img class="sig-img" alt="Client signature" src="${sg.img}"><div class="meta">Signed by <b>${esc(nm)}</b> on ${fmtDate(sg.date)}</div><div class="row" data-html2canvas-ignore><button class="btn btn-sm" id="sig-redo">Sign again</button></div>`;
