@@ -299,6 +299,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .ba-card .cap { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #6B4E17; }
 .ba-card small { font-size: 13.5px; color: #3E4848; }
 @media (max-width: 560px) { .ba-grid { gap: 10px; } .ba-card .ba-ph { font-size: 16px; padding: 12px; } }
+.bk-row { padding-top: 4px; border-top: 1px solid var(--line-soft); }
+.bk-msg { color: #1F6B4A; font-size: 13.5px; font-weight: 600; }
+.bk-msg:empty { display: none; }
 .client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
 .client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
 .client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
@@ -393,6 +396,8 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <section class="panel" aria-labelledby="h-saved">
         <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Plans and follow-ups.</h2></div></div>
         <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button><button class="btn btn-sm" id="bv-note2">Save to Boulevard notes</button></div>
+        <div class="row bk-row"><button class="btn btn-sm" id="bk-save">Back up all plans</button><button class="btn btn-sm" id="bk-load">Restore from backup</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
+        <small class="bk-msg" id="bk-msg" role="status"></small>
         <div class="fu-due" id="fu-due" role="status"></div>
         <div class="saved-list" id="saved-list"></div>
       </section>
@@ -1232,6 +1237,7 @@ function upsertSaved(quiet) {
   if (!plan.status) plan.status = "thinking";
   if (!plan.savedAt) plan.savedAt = today();
   if (!plan.followUp) plan.followUp = addDays(plan.date && plan.date > plan.savedAt ? plan.date : plan.savedAt, FU_DAYS);
+  plan.updated = new Date().toISOString();
   const copy = JSON.parse(JSON.stringify(plan)); const i = saved.findIndex(p => p.id === plan.id);
   if (i >= 0) saved[i] = copy; else saved.unshift(copy);
   store(LS_SAVED, saved); store(LS_DRAFT, plan); if (!quiet) renderSaved(); else renderFollowUps();
@@ -1255,13 +1261,14 @@ function renderFollowUps() {
 }
 $("saved-list").addEventListener("click", e => {
   const l = e.target.closest("[data-load]"); if (l) { plan = JSON.parse(JSON.stringify(saved[+l.dataset.load])); fillForm(); renderAll(); store(LS_DRAFT, plan); window.scrollTo(0, 0); return; }
-  const sn = e.target.closest("[data-snooze]"); if (sn) { const p = saved[+sn.dataset.snooze]; p.followUp = addDays(today(), FU_DAYS); if (p.id === plan.id) plan.followUp = p.followUp; store(LS_SAVED, saved); store(LS_DRAFT, plan); renderSaved(); return; }
+  const sn = e.target.closest("[data-snooze]"); if (sn) { const p = saved[+sn.dataset.snooze]; p.followUp = addDays(today(), FU_DAYS); p.updated = new Date().toISOString(); if (p.id === plan.id) plan.followUp = p.followUp; store(LS_SAVED, saved); store(LS_DRAFT, plan); renderSaved(); return; }
   const r = e.target.closest("[data-rm]");
   if (r) { if (r.dataset.confirm) { saved.splice(+r.dataset.rm, 1); store(LS_SAVED, saved); renderSaved(); } else { r.dataset.confirm = "1"; r.textContent = "Tap again to delete"; } }
 });
 $("saved-list").addEventListener("change", e => {
   const sel = e.target.closest("[data-st]"); if (!sel) return; const p = saved[+sel.dataset.st]; p.status = sel.value;
   if ((p.status === "thinking" || p.status === "accepted") && !p.followUp) p.followUp = addDays(today(), FU_DAYS);
+  p.updated = new Date().toISOString();
   if (p.id === plan.id) { plan.status = p.status; plan.followUp = p.followUp; store(LS_DRAFT, plan); }
   store(LS_SAVED, saved); renderSaved();
 });
@@ -1397,6 +1404,39 @@ function renderBA() {
     return `<div class="ba-card"><div class="cap">${n}</div><div class="ba-ph">${k === "after" ? `Your after photo, at your check-in in ${monthLabel(6, true)}` : "Your starting photo"}</div><small>${k === "after" ? `${first ? first + ", w" : "W"}e will take it together to see your progress.` : ""}</small></div>`; };
   $("r-ba").innerHTML = card("before", "Before") + card("after", "After");
 }
+
+// ---------- Backup and restore ----------
+// One JSON file holds every saved plan (with follow-ups, signatures and photos) and the price list edits.
+// Restore merges by plan, keeping whichever copy changed last, so it also moves plans between devices.
+function bkMsg(t) { $("bk-msg").textContent = t; if (t) setTimeout(() => { if ($("bk-msg").textContent === t) $("bk-msg").textContent = ""; }, 8000); }
+$("bk-save").addEventListener("click", async () => {
+  if (plan.name && plan.lines.length && plan.name !== "Example client") upsertSaved(true);
+  let prices = {}; try { prices = JSON.parse(localStorage.getItem(LS_PRICES)) || {}; } catch (e) {}
+  const data = { app: "aurora-plans", version: 1, exported: new Date().toISOString(), plans: saved, prices };
+  const d = new Date(); const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const file = new File([JSON.stringify(data)], `Aurora Plans backup ${stamp}.json`, { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Aurora Plans backup" }); bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} ready. Save it to Files or iCloud Drive.`); return; } }
+  catch (err) { if (err && err.name === "AbortError") return; }
+  const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} saved to Downloads.`);
+});
+$("bk-load").addEventListener("click", () => { $("bk-file").value = ""; $("bk-file").click(); });
+$("bk-file").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  let data; try { data = JSON.parse(await f.text()); } catch (err) { bkMsg(""); $("bk-msg").textContent = "That file is not an Aurora Plans backup."; return; }
+  if (!data || data.app !== "aurora-plans" || !Array.isArray(data.plans)) { $("bk-msg").textContent = "That file is not an Aurora Plans backup."; return; }
+  let added = 0, newer = 0;
+  data.plans.map(clean).forEach(p => { if (!p || !p.id) return; const i = saved.findIndex(x => x.id === p.id);
+    if (i < 0) { saved.push(p); added++; } else if (String(p.updated || "") > String(saved[i].updated || "")) { saved[i] = p; newer++; } });
+  // Price list: take the backup's edits only for prices this device has not changed itself.
+  let pricesNote = "";
+  if (data.prices && typeof data.prices === "object") { let mine = {}; try { mine = JSON.parse(localStorage.getItem(LS_PRICES)) || {}; } catch (err) {}
+    let n = 0; Object.entries(data.prices).forEach(([id, v]) => { if (byId[id] && !mine[id]) { mine[id] = v; n++; } });
+    if (n) { try { localStorage.setItem(LS_PRICES, JSON.stringify(mine)); } catch (err) {} applyPriceOverrides(); pricesNote = ` ${n} price edit${n === 1 ? "" : "s"} added.`; } }
+  const ok = store(LS_SAVED, saved); const cur = saved.find(x => x.id === plan.id); if (cur && String(cur.updated || "") > String(plan.updated || "")) { plan = JSON.parse(JSON.stringify(cur)); store(LS_DRAFT, plan); fillForm(); }
+  renderAll();
+  $("bk-msg").textContent = ok ? `Restored: ${added} new plan${added === 1 ? "" : "s"}, ${newer} updated.${pricesNote}` : "This device's storage is full, so the backup could not be restored. Delete old plans or photos first.";
+});
 
 fillForm(); renderAll();
 })();
