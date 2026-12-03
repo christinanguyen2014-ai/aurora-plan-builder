@@ -246,6 +246,39 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 .bv-pop textarea { width: 100%; min-height: 160px; font: 13px/1.45 ui-monospace, Menlo, monospace; border: 1px solid #E6DFD0; border-radius: 10px; padding: 8px; }
 .bv-pop .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .bv-pop a.btn { text-decoration: none; }
+.fu-due { display: none; background: #FBF3E2; border: 1px solid #E8D3A6; color: #6B4E17; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; font-weight: 600; }
+.fu-due.on { display: block; }
+.saved.fu { display: grid; grid-template-columns: 1fr; gap: 4px 10px; align-items: center; padding: 10px 0; }
+.saved.fu .who { display: grid; gap: 2px; }
+.saved.fu .who small { color: var(--ink-faint); font-size: 13px; }
+.saved.fu .who a { color: var(--heading); font-weight: 600; text-decoration: none; }
+.saved.fu .acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
+.saved.fu select { font: inherit; font-size: 13.5px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; background: var(--white); color: var(--ink); }
+.saved.fu.due { background: #FBF3E2; border-radius: 10px; padding-inline: 8px; }
+.saved.fu .due-tag { color: #8A5A00; font-weight: 700; }
+.mem[hidden] { display: none; }
+.mem { margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 8px; }
+.mem h3 { margin: 0; font-size: 17px; color: var(--heading); }
+.mem table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.mem td, .mem th { text-align: left; padding: 7px 6px; border-top: 1px solid var(--line-soft); }
+.mem th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); border-top: 0; }
+.mem .good { color: #1F6B4A; font-weight: 700; }
+.mem .bad { color: var(--ink-faint); }
+.mem small { color: var(--ink-faint); font-size: 12.5px; }
+.mem-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 440px)); }
+.mem-card { background: var(--white); border: 1px solid #E6DFD0; border-radius: 22px; padding: 22px; display: grid; gap: 8px; align-content: start; }
+.mem-card h3 { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 500; }
+.mem-card .fee { font-size: 14px; color: #6B4E17; font-weight: 600; letter-spacing: .04em; }
+.mem-card .save { font-family: var(--serif); font-size: 34px; color: #1F6B4A; line-height: 1.05; }
+.mem-card p { margin: 0; font-size: 14.5px; color: #3E4848; }
+.mem-fine { font-size: 12.5px; color: #555F5F; margin: 14px 0 0; max-width: 760px; }
+.sign-box { background: var(--white); border: 1px solid #E6DFD0; border-radius: 22px; padding: 20px; display: grid; gap: 12px; max-width: 640px; }
+.sign-box canvas { width: 100%; height: 180px; border-bottom: 2px solid #0B3B40; touch-action: none; background: #FFFFFF; cursor: crosshair; }
+.sign-box .sig-img { width: 100%; max-width: 560px; height: auto; border-bottom: 2px solid #0B3B40; }
+.sign-box .meta { font-size: 14px; color: #3E4848; }
+.sign-box .warn { font-size: 14px; color: #8A5A00; font-weight: 600; }
+#r-sign-text { font-size: 16px; color: #1E2A2B; max-width: 680px; }
+.c-close .cal-row { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
 .client-tools { background: var(--cream); border-bottom: 1px solid #E6DFD0; }
 .client-tools .wrap { padding-block: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #4F5B5C; align-items: center; }
 .client-tools .btn { background: var(--white); color: var(--teal); border-color: #E6DFD0; }
@@ -309,6 +342,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <section class="panel" aria-labelledby="h-client">
         <div><div class="eyebrow">Client</div><h2 id="h-client">Who is this plan for.</h2></div>
         <label class="f" for="c-name">Client name<input id="c-name" placeholder="e.g. Jessica T."></label>
+        <label class="f" for="c-phone">Phone <small class="hint">for the call-back list</small><input id="c-phone" type="tel" inputmode="tel" placeholder="(949) 555-0123"></label>
         <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <label class="f" for="c-start">Plan starts<input id="c-start" type="month"></label>
           <label class="f" for="c-date">Consult date<input id="c-date" type="date"></label>
@@ -333,8 +367,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
       <div class="tiers" id="tiers"></div>
 
       <section class="panel" aria-labelledby="h-saved">
-        <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Saved plans.</h2></div></div>
+        <div class="plan-head"><div><div class="eyebrow">On this device</div><h2 id="h-saved">Plans and follow-ups.</h2></div></div>
         <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button><button class="btn btn-sm" id="bv-note2">Save to Boulevard notes</button></div>
+        <div class="fu-due" id="fu-due" role="status"></div>
         <div class="saved-list" id="saved-list"></div>
       </section>
     </div>
@@ -345,6 +380,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <small style="color:var(--ink-faint)">Tap months to schedule. Edit any price, quantity or discount.</small>
       </div>
       <div class="lines" id="lines"></div>
+      <div class="mem" id="mem" hidden></div>
     </section>
   </div>
 
@@ -416,10 +452,22 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
     </div>
   </div></section>
 
+  <section class="c-band" id="r-mem-sec" hidden><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Aurora Circle membership</div><h2>Save more as a member.</h2><p>Your monthly membership becomes credit you spend on this plan at member prices.</p></div>
+    <div class="mem-grid" id="r-mem"></div>
+    <p class="mem-fine">Estimate based on this plan and current member pricing. Membership renews monthly and you can cancel anytime with no fee. Member prices replace the plan discount. Treatments require a medical consultation and Good Faith Exam.</p>
+  </div></section>
+
+  <section class="c-band alt" id="r-sign-sec"><div class="wrap">
+    <div class="c-head"><div class="eyebrow">Your agreement</div><h2>Ready to begin.</h2><p id="r-sign-text"></p></div>
+    <div class="sign-box" id="sign-box"></div>
+  </div></section>
+
   <section class="c-close"><div class="wrap">
     <div class="eyebrow" style="color:var(--gold)">Next step</div>
     <h2>Your first visit is waiting.</h2>
     <p>Call or text (949) 998-5501, book online at auroramdspa.com, or ask us to schedule your first visit before you leave today.</p>
+    <div class="cal-row" data-html2canvas-ignore><button class="btn btn-gold" id="cal">Add my visits to my calendar</button></div>
     <div class="sig">Dr. Christina Nguyen, Founder &amp; Medical Director</div>
     <p class="fine">Aurora MD Aesthetics &amp; Head Spa · 21224 Beach Blvd, 2nd Floor, Huntington Beach, CA 92648. Plan pricing is valid for 30 days from your consult. Treatment timing and units may change based on your response. Individual experiences and results vary. 0% APR payment plans available, subject to eligibility.</p>
   </div></section>
@@ -830,6 +878,7 @@ function renderTotals() {
   $("t-save").textContent = money(t.save);
   $("t-month").textContent = money(t.monthly);
   $("t-visits").textContent = t.visits;
+  renderMem();
 }
 // ---------- Good / Better / Best ----------
 // plan.opts holds the lines of each option; the option being edited lives in plan.lines (plan.opts[plan.tier] is ignored).
@@ -888,6 +937,9 @@ function planNoteText() {
     out.push(`${i + 1}. ${dispName(l)}${["unit", "syringe", "vial"].includes(s.unit) ? `, ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}/visit` : ""} x${l.months.length}: ${l.months.map(m => monthLabel(m)).join(", ")} = ${money(c.sub)}`); });
   if (plan.opts) out.push("Other options: " + TIERS.filter(x => x[0] !== plan.tier).map(([k, n]) => `${n} ${money(tierTotals(k).total)}`).join(", "));
   if (plan.notes) out.push("Note: " + plan.notes);
+  if (signValid()) out.push("Client signed to accept this plan on " + fmtDate(plan.sign.date));
+  const bm = bestMem(); if (bm) out.push(`Membership: ${bm.m.name} ($${bm.m.fee}/mo) would save about ${money(bm.save)} on this plan`);
+  if (plan.phone) out.push("Phone: " + plan.phone);
   out.push("Made with Aurora Plans" + (plan.name ? " for " + plan.name : ""));
   return out.join("\n");
 }
@@ -910,11 +962,9 @@ async function saveToBoulevard() {
 }
 $("bv-note").addEventListener("click", saveToBoulevard);
 $("bv-note2").addEventListener("click", saveToBoulevard);
-function renderSaved() {
-  $("saved-list").innerHTML = saved.length ? saved.map((p, i) => `<div class="saved"><button class="link" data-load="${i}">${esc(p.name || "Untitled plan")}</button><span class="row"><small style="color:var(--ink-faint)">${p.date || ""}</small><button class="x" data-rm="${i}">Delete</button></span></div>`).join("") : `<small style="color:var(--ink-faint)">Saved plans stay in this browser on this device.</small>`;
-}
+function renderSaved() { renderFollowUps(); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function fillForm() { $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
+function fillForm() { $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
 function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
 function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); renderTiers(); }
 
@@ -974,26 +1024,19 @@ $("lines").addEventListener("input", e => {
   changed(false);
 });
 $("c-name").addEventListener("input", e => { plan.name = e.target.value; store(LS_DRAFT, plan); });
+$("c-phone").addEventListener("input", e => { plan.phone = e.target.value; store(LS_DRAFT, plan); });
 $("c-notes").addEventListener("input", e => { plan.notes = e.target.value; store(LS_DRAFT, plan); });
 $("c-date").addEventListener("input", e => { plan.date = e.target.value; store(LS_DRAFT, plan); });
 $("c-start").addEventListener("input", e => { if (e.target.value) { plan.start = e.target.value; changed(true); } });
 $("p-disc").addEventListener("input", e => { plan.planDisc = Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(false); });
 $("save").addEventListener("click", () => {
-  const i = saved.findIndex(p => p.id === plan.id); const copy = JSON.parse(JSON.stringify(plan));
-  if (i >= 0) saved[i] = copy; else saved.unshift(copy);
-  store(LS_SAVED, saved); renderSaved();
+  upsertSaved();
   $("save").textContent = "Saved"; setTimeout(() => { $("save").textContent = "Save this plan"; }, 1500);
 });
 $("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
-$("saved-list").addEventListener("click", e => {
-  const l = e.target.closest("[data-load]"); if (l) { plan = JSON.parse(JSON.stringify(saved[+l.dataset.load])); fillForm(); renderAll(); store(LS_DRAFT, plan); window.scrollTo(0, 0); return; }
-  const r = e.target.closest("[data-rm]");
-  if (r) { if (r.dataset.confirm) { saved.splice(+r.dataset.rm, 1); store(LS_SAVED, saved); renderSaved(); } else { r.dataset.confirm = "1"; r.textContent = "Tap again to delete"; } }
-});
-
 // ---------- Client view ----------
 function renderClient() {
-  renderOptions();
+  renderOptions(); renderClientMem(); renderSign();
   const t = totals(); const first = plan.name ? plan.name.split(" ")[0] : "";
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
@@ -1066,7 +1109,7 @@ $("p-reset").addEventListener("click", e => {
 function show(view) {
   $("builder-view").hidden = view !== "build"; $("client-view").hidden = view !== "client"; $("prices-view").hidden = view !== "prices";
   $("v-build").setAttribute("aria-pressed", view === "build"); $("v-client").setAttribute("aria-pressed", view === "client"); $("v-prices").setAttribute("aria-pressed", view === "prices");
-  if (view === "client") renderClient();
+  if (view === "client") { if (plan.name && plan.name !== "Example client" && plan.lines.length) upsertSaved(true); renderClient(); }
   if (view === "prices") renderPrices();
   if (view === "build") { renderCatalog(); renderLines(); renderTotals(); renderTiers(); }
   window.scrollTo(0, 0);
@@ -1146,6 +1189,145 @@ $("share-pdf").addEventListener("click", async () => {
     }
   } catch (err) { if (err && err.name !== "AbortError") { const url = URL.createObjectURL(blob); window.open(url, "_blank"); } }
   finally { b.disabled = false; b.textContent = label; }
+});
+
+// ---------- Follow-up list ----------
+// Every plan shown to a client is kept on this device with a status. "Thinking" and "Accepted" plans come due for a call back 3 days after the consult.
+const FU_STATUS = [["thinking", "Thinking it over"], ["accepted", "Accepted, not booked"], ["booked", "Booked"], ["no", "Not now"]];
+const FU_DAYS = 3;
+function addDays(iso, n) { const d = new Date((iso || today()) + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function fmtDate(iso) { return iso ? new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""; }
+function isDue(p) { return (p.status === "thinking" || p.status === "accepted") && p.followUp && p.followUp <= today(); }
+function upsertSaved(quiet) {
+  if (!plan.status) plan.status = "thinking";
+  if (!plan.savedAt) plan.savedAt = today();
+  if (!plan.followUp) plan.followUp = addDays(plan.date && plan.date > plan.savedAt ? plan.date : plan.savedAt, FU_DAYS);
+  const copy = JSON.parse(JSON.stringify(plan)); const i = saved.findIndex(p => p.id === plan.id);
+  if (i >= 0) saved[i] = copy; else saved.unshift(copy);
+  store(LS_SAVED, saved); store(LS_DRAFT, plan); if (!quiet) renderSaved(); else renderFollowUps();
+}
+function planTotal(p) { return withLines(p.lines || [], () => { const keep = plan.planDisc; plan.planDisc = p.planDisc; try { return totals().total; } finally { plan.planDisc = keep; } }); }
+function renderFollowUps() {
+  const rank = p => isDue(p) ? 0 : (p.status === "thinking" || p.status === "accepted" || !p.status) ? 1 : 2;
+  const rows = saved.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || (rank(x[0]) < 2 ? String(x[0].followUp || "").localeCompare(String(y[0].followUp || "")) : String(y[0].date || "").localeCompare(String(x[0].date || ""))));
+  const due = saved.filter(isDue).length;
+  const d = $("fu-due"); d.className = "fu-due" + (due ? " on" : ""); d.textContent = due ? `${due} client${due === 1 ? "" : "s"} to call back today.` : "";
+  $("saved-list").innerHTML = rows.length ? rows.map(([p, i]) => { const st = p.status || "thinking"; const dueNow = isDue(p);
+    const tier = p.opts && p.tier ? " · " + (TIERS.find(x => x[0] === p.tier) || [, ""])[1] : "";
+    const when = st === "booked" ? "Booked" : st === "no" ? "Closed" : dueNow ? `<span class="due-tag">Call back today</span>` : p.followUp ? "Call back " + fmtDate(p.followUp) : "";
+    return `<div class="saved fu${dueNow ? " due" : ""}"><div class="who"><button class="link" data-load="${i}">${esc(p.name || "Untitled plan")}</button>
+      <small>${p.date ? "Consult " + fmtDate(p.date) + " · " : ""}${money(planTotal(p))}${tier}${p.sign && p.sign.img ? " · signed" : ""}</small>
+      <small>${p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">${esc(p.phone)}</a> · ` : ""}${when}</small></div>
+      <div class="acts"><select data-st="${i}" aria-label="Status for ${esc(p.name || "plan")}">${FU_STATUS.map(([k, n]) => `<option value="${k}"${k === st ? " selected" : ""}>${n}</option>`).join("")}</select>
+      ${dueNow ? `<button class="x" data-snooze="${i}">Remind in 3 days</button>` : ""}<button class="x" data-rm="${i}">Delete</button></div></div>`; }).join("")
+    : `<small style="color:var(--ink-faint)">Plans you show a client are saved here, with a reminder to call back in ${FU_DAYS} days.</small>`;
+}
+$("saved-list").addEventListener("click", e => {
+  const l = e.target.closest("[data-load]"); if (l) { plan = JSON.parse(JSON.stringify(saved[+l.dataset.load])); fillForm(); renderAll(); store(LS_DRAFT, plan); window.scrollTo(0, 0); return; }
+  const sn = e.target.closest("[data-snooze]"); if (sn) { const p = saved[+sn.dataset.snooze]; p.followUp = addDays(today(), FU_DAYS); if (p.id === plan.id) plan.followUp = p.followUp; store(LS_SAVED, saved); store(LS_DRAFT, plan); renderSaved(); return; }
+  const r = e.target.closest("[data-rm]");
+  if (r) { if (r.dataset.confirm) { saved.splice(+r.dataset.rm, 1); store(LS_SAVED, saved); renderSaved(); } else { r.dataset.confirm = "1"; r.textContent = "Tap again to delete"; } }
+});
+$("saved-list").addEventListener("change", e => {
+  const sel = e.target.closest("[data-st]"); if (!sel) return; const p = saved[+sel.dataset.st]; p.status = sel.value;
+  if ((p.status === "thinking" || p.status === "accepted") && !p.followUp) p.followUp = addDays(today(), FU_DAYS);
+  if (p.id === plan.id) { plan.status = p.status; plan.followUp = p.followUp; store(LS_DRAFT, plan); }
+  store(LS_SAVED, saved); renderSaved();
+});
+
+// ---------- Membership savings ----------
+// Aurora Circle plans from Boulevard (Manage > Membership Plans, read Dec 3 2026). Credits are spent at member prices.
+const MEMBERSHIPS = [
+  { id: "glow", name: "Glow", fee: 99, aes: 99, hs: 0, botox: 11, jeu: 10, dev: 15, evo: 100, perks: "$99 aesthetic credit every month, member toxin pricing, 15% off devices and facials, $100 off each Evolysse syringe, LightStim LED every quarter and no consultation fee." },
+  { id: "halo", name: "Halo", fee: 135, aes: 0, hs: 149, dev: 0, evo: 0, perks: "$149 head spa credit every month, member prices on every ritual, a free HF Scalp or Warm Ginger add-on each visit, a scalp Quick Boost every quarter and 15% off retail." },
+  { id: "skye", name: "Skye", fee: 349, aes: 175, hs: 199, botox: 10.5, jeu: 9.5, dev: 20, evo: 150, perks: "$199 head spa credit and $175 aesthetic credit every month, our best toxin pricing, 20% off devices and facials, $150 off each Evolysse syringe, monthly LightStim LED or Microcurrent Facial and 20% off retail." }
+];
+const DEV_CATS = ["Dermapen 4 microneedling", "Microneedling enhancements", "Scarlet Pro RF microneedling", "NouvaDerm laser", "PlaDuoPro plasma", "IPL photofacial", "Laser hair reduction", "AquaFirmeXS facials"];
+const HS_CATS = ["Head spa rituals", "Head spa add-ons"];
+function memberLine(l, m) {
+  const s = byId[l.id]; const c = lineCalc(l); const v = c.visits; const qty = Number(l.qty) || 0;
+  if (s.unit === "unit") { const mu = /^botox-/.test(l.id) ? m.botox : /^jeu-(md|ap)$/.test(l.id) ? m.jeu : null; return mu != null ? Math.min(c.sub, qty * mu * v + c.dep) : c.sub; }
+  if (/^evo-\d$/.test(l.id) && m.evo) return Math.max(0, c.sub - m.evo * Number(l.id.slice(4)) * qty * v);
+  if (DEV_CATS.includes(s.cat) && m.dev) {
+    const single = s.singleId && byId[s.singleId]; const sp = single ? single.price : (l.series && l.series.single ? Number(l.series.single) || 0 : 0);
+    // Series: members pay the series price or the member price, whichever is lower.
+    return sp ? Math.min(c.sub, qty * sp * v * (1 - m.dev / 100)) : c.sub * (1 - m.dev / 100);
+  }
+  return c.sub;
+}
+function memTotals(m) {
+  const pd = (Number(plan.planDisc) || 0) / 100; let aes = 0, hs = 0;
+  plan.lines.forEach(l => { const x = memberLine(l, m); if (HS_CATS.includes(byId[l.id].cat)) hs += x; else aes += x; });
+  const total = 12 * m.fee + (m.aes ? Math.max(0, aes - 12 * m.aes) : aes * (1 - pd)) + (m.hs ? Math.max(0, hs - 12 * m.hs) : hs * (1 - pd));
+  const unused = (m.aes ? Math.max(0, 12 * m.aes - aes) : 0) + (m.hs ? Math.max(0, 12 * m.hs - hs) : 0);
+  return { m, total, save: totals().total - total, unused };
+}
+function bestMem() { if (!plan.lines.length) return null; const all = MEMBERSHIPS.map(memTotals).filter(x => x.save > 25).sort((a, b) => b.save - a.save); return all[0] || null; }
+function renderMem() {
+  const el = $("mem"); if (!el) return; el.hidden = !plan.lines.length; if (!plan.lines.length) return;
+  const rows = MEMBERSHIPS.map(memTotals); const best = bestMem();
+  el.innerHTML = `<h3>Membership savings</h3><table><tr><th>Plan</th><th>Year as a member</th><th>Compared with this plan</th></tr>${rows.map(r => `<tr><td><b>${r.m.name}</b><br><small>$${r.m.fee}/mo</small></td><td class="num">${money(r.total)}${r.unused > 25 ? `<br><small>${money(r.unused)} credit left to spend</small>` : ""}</td><td class="num ${r.save > 25 ? "good" : "bad"}">${r.save > 25 ? "Saves " + money(r.save) : r.save < -25 ? money(-r.save) + " more" : "About the same"}</td></tr>`).join("")}</table>
+    <small>${best ? `${best.m.name} shows on the client roadmap.` : "No membership saves money on this plan, so none shows on the client roadmap."} Member prices replace the plan discount. Head spa member prices are not counted, so real savings can be higher.</small>`;
+}
+function renderClientMem() {
+  const sec = $("r-mem-sec"); const list = MEMBERSHIPS.map(memTotals).filter(x => x.save > 25).sort((a, b) => b.save - a.save).slice(0, 2);
+  sec.hidden = !list.length; if (!list.length) return;
+  $("r-mem").innerHTML = list.map(r => `<div class="mem-card"><div class="fee">${r.m.name.toUpperCase()} · $${r.m.fee} A MONTH</div><h3>${r.m.name} membership</h3><div class="save num">Save about ${money(Math.round(r.save))}</div><p>Your year as a member: <b class="num">${money(r.total)}</b> instead of ${money(totals().total)}.</p><p>${r.m.perks}</p></div>`).join("");
+}
+
+// ---------- Client sign-off ----------
+function signValid() { const sg = plan.sign; return !!(sg && sg.img && sg.tier === (plan.tier || "") && Math.abs(sg.total - totals().total) < 0.5); }
+function renderSign() {
+  const t = totals(); const tier = plan.opts ? TIERS.find(x => x[0] === plan.tier) : null; const nm = plan.name || "the client";
+  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b> (about ${money(t.monthly)} a month), starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
+  const box = $("sign-box"); const sg = plan.sign;
+  if (signValid()) {
+    box.innerHTML = `<img class="sig-img" alt="Client signature" src="${sg.img}"><div class="meta">Signed by <b>${esc(nm)}</b> on ${fmtDate(sg.date)}</div><div class="row" data-html2canvas-ignore><button class="btn btn-sm" id="sig-redo">Sign again</button></div>`;
+    $("sig-redo").onclick = () => { delete plan.sign; store(LS_DRAFT, plan); renderSign(); };
+    return;
+  }
+  box.innerHTML = `${sg && sg.img ? `<div class="warn" data-html2canvas-ignore>The plan changed after it was signed. Please sign again.</div>` : ""}<canvas id="sig" aria-label="Sign here with your finger"></canvas><div class="meta">Signature of ${esc(nm)} · Date ${fmtDate(today())}</div>
+    <div class="row" data-html2canvas-ignore><button class="btn btn-sm" id="sig-clear">Clear</button><button class="btn btn-sm btn-gold" id="sig-ok" disabled>Accept my plan</button></div>`;
+  const cv = $("sig"); const ctx = cv.getContext("2d"); let drawing = false, inked = false;
+  const fit = () => { const r = cv.getBoundingClientRect(); const k = 2; cv.width = Math.max(300, r.width * k); cv.height = 180 * k; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0B3B40"; };
+  requestAnimationFrame(fit);
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => { drawing = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke(); });
+  cv.addEventListener("pointermove", e => { if (!drawing) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); if (!inked) { inked = true; $("sig-ok").disabled = false; } });
+  const stop = () => { drawing = false; }; cv.addEventListener("pointerup", stop); cv.addEventListener("pointercancel", stop);
+  $("sig-clear").onclick = () => { fit(); inked = false; $("sig-ok").disabled = true; };
+  $("sig-ok").onclick = () => {
+    plan.sign = { img: cv.toDataURL("image/png"), date: today(), tier: plan.tier || "", total: Math.round(totals().total * 100) / 100 };
+    if (!plan.status || plan.status === "thinking") plan.status = "accepted";
+    upsertSaved(true); renderSign();
+  };
+}
+
+// ---------- Calendar reminders ----------
+// One all-day reminder on the 1st of each month with a visit, alarm at 9 AM, with the treatments and the booking link.
+function icsEsc(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+function icsFold(line) { const out = []; while (line.length > 74) { out.push(line.slice(0, 74)); line = " " + line.slice(74); } out.push(line); return out.join("\r\n"); }
+function icsText() {
+  const [y0, m0] = (plan.start || nextMonth()).split("-").map(Number); const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ev = [];
+  for (let m = 0; m < 12; m++) {
+    const items = plan.lines.filter(l => l.months.includes(m)); if (!items.length) continue;
+    const yr = y0 + Math.floor((m0 - 1 + m) / 12), mo = (m0 - 1 + m) % 12 + 1; const d = `${yr}${String(mo).padStart(2, "0")}01`;
+    const nd = new Date(yr, mo - 1, 2); const d2 = `${nd.getFullYear()}${String(nd.getMonth() + 1).padStart(2, "0")}${String(nd.getDate()).padStart(2, "0")}`;
+    const names = items.map(l => dispName(l));
+    const desc = `This month in your Aurora MD plan:\n${names.map(n => "• " + n).join("\n")}\n\nBook online: ${blvdUrl("")}\nOr call or text (949) 998-5501.`;
+    ev.push(["BEGIN:VEVENT", `UID:${plan.id}-${d}@aurora-plans`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${d2}`,
+      `SUMMARY:${icsEsc("Book your Aurora MD visit: " + names.slice(0, 2).join(", ") + (names.length > 2 ? " +" + (names.length - 2) + " more" : ""))}`,
+      `DESCRIPTION:${icsEsc(desc)}`, `URL:${blvdUrl("")}`, "LOCATION:" + icsEsc("Aurora MD Aesthetics & Head Spa, 21224 Beach Blvd, 2nd Floor, Huntington Beach, CA 92648"),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT9H", `DESCRIPTION:${icsEsc("Time to book your Aurora MD visit")}`, "END:VALARM", "END:VEVENT"].map(icsFold).join("\r\n"));
+  }
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Aurora MD//Aurora Plans//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...ev, "END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+$("cal").addEventListener("click", async () => {
+  if (!plan.lines.length) return;
+  const nm = (plan.name || "").trim().replace(/[^\w .-]+/g, ""); const file = new File([icsText()], `Aurora MD visits${nm ? " - " + nm : ""}.ics`, { type: "text/calendar" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Your Aurora MD visits" }); return; } } catch (err) { if (err && err.name === "AbortError") return; }
+  const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 });
 
 fillForm(); renderAll();
