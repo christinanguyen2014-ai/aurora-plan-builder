@@ -243,6 +243,28 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
   .c-band, .c-close, .c-hero, .goal-grid, .tx-grid, .timeline > *, .invest { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Gold, easier-to-read builder text (Christina 2026-12-03). Gold #8A6626 keeps 5.2:1 contrast on white. Client roadmap is not affected. */
+:root { --gold-text: #8A6626; --heading: var(--gold-text); --eyebrow: var(--gold-text); --ink: #1A2222; --ink-muted: #3E4848; --ink-faint: #555F5F; }
+#builder-view, #prices-view { font-size: 16px; line-height: 1.55; }
+#builder-view h2, #prices-view h2 { font-weight: 600; }
+.brand b { color: var(--gold-text); font-weight: 600; }
+.brand span { font-size: 11px; }
+.cat h3 { font-size: 12.5px; font-weight: 700; }
+.cat summary span, .svc .nm small, .line-top small, .line-total s, .x { font-size: 13.5px; }
+.svc .nm b { color: var(--gold-text); font-weight: 600; font-size: 15.5px; }
+.line-top b { color: var(--gold-text); font-size: 17px; font-weight: 700; }
+.line-total { font-size: 18px; }
+.line-fields label, label.f { font-size: 13.5px; color: var(--ink-muted); }
+.f input, .f select, .f textarea, .price-in, .qty-in, .disc-in { font-size: 16px; }
+.chip { font-size: 14px; padding: 7px 13px; }
+.mo { font-size: 13px; padding: 7px 0; }
+.seg button { font-size: 14px; }
+.btn { font-size: 14px; }
+.to-series { font-size: 13.5px; }
+.saved { font-size: 14.5px; }
+.tstat span { font-size: 11.5px; }
+.pdisc { font-size: 13.5px; }
 </style></head><body>
 
 <header class="topbar">
