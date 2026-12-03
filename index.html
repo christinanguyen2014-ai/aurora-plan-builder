@@ -808,7 +808,7 @@ const MONTHS_L = ["January","February","March","April","May","June","July","Augu
 // Providers who can sign a plan (Boulevard staff, Dec 3 2026).
 const PROVIDERS = [
   { id: "cn", name: "Dr. Christina Nguyen", title: "Founder & Medical Director" },
-  { id: "atc", name: "Dr. Anh Thu Tran Camana", title: "Aesthetics MD" }
+  { id: "atc", name: "Dr. Anh Thu Tran Camana", title: "Founder & Medical Director" }
 ];
 const LS_PROV = "aurora-provider";
 function provider() { return PROVIDERS.find(x => x.id === (plan && plan.provider)) || PROVIDERS[0]; }
