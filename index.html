@@ -1453,6 +1453,22 @@ $("bk-file").addEventListener("change", async e => {
 fillForm(); renderAll();
 })();
 </script>
-<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {})); }</script>
+<div id="upd" hidden style="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;background:#0B3B40;color:#F4EFE3;border-radius:999px;padding:10px 16px;font:600 15px Poppins,system-ui,sans-serif;box-shadow:0 10px 30px rgba(11,59,64,.3);gap:10px;align-items:center">A new version is ready.<button id="upd-go" style="border:0;border-radius:999px;background:#C9A96E;color:#1F2A2A;font:inherit;padding:6px 12px">Update now</button></div>
+<script>
+// Updates: check for a new version on launch and whenever the app comes back on screen, then offer a one-tap refresh.
+if ("serviceWorker" in navigator) {
+  let hadController = !!navigator.serviceWorker.controller;
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {}));
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) { hadController = true; return; }
+    const b = document.getElementById("upd"); b.hidden = false; b.style.display = "flex";
+  });
+  document.getElementById("upd-go").addEventListener("click", () => location.reload());
+}
+</script>
 </body>
 </html>
