@@ -804,11 +804,11 @@ const GOALS = [
 
 // Typical goals by age group; picking an age selects these goals (Christina can still toggle any goal).
 const AGES = [
-  {id:"20s", label:"20s", goals:["prevent","acne","glow","smooth","lashes"]},
-  {id:"30s", label:"30s", goals:["prevent","lines","tone","texture","glow","eyes"]},
-  {id:"40s", label:"40s", goals:["lines","firm","tone","eyes","neck","volume"]},
-  {id:"50s", label:"50s", goals:["firm","volume","neck","lines","texture","tone"]},
-  {id:"60s", label:"60s", goals:["firm","volume","neck","texture","tone","hair"]},
+  {id:"20s", label:"20s", goals:["prevent","acne","scars","pores","glow","smooth","lashes"]},
+  {id:"30s", label:"30s", goals:["prevent","lines","tone","texture","pores","scars","glow","eyes"]},
+  {id:"40s", label:"40s", goals:["lines","firm","tone","eyes","neck","volume","resurf"]},
+  {id:"50s", label:"50s", goals:["firm","volume","neck","lines","texture","tone","resurf"]},
+  {id:"60s", label:"60s", goals:["firm","volume","neck","texture","tone","hair","resurf"]},
   {id:"70s", label:"70+", goals:["firm","tone","texture","neck","hair","relax"]},
   {id:"80s", label:"80+", goals:["glow","tone","hair","relax","firm"]}
 ];
@@ -958,7 +958,7 @@ function renderLines() {
       <div class="line-top"><div><b>${dispName(l)}</b><small>${s.cat}${l.series ? ` · Series, ${l.series.single ? Math.round((1 - l.price / l.series.single) * 100) : l.series.pct}% off` : s.course ? " · " + s.course : ""}${c.pkgSave > 0.5 ? ` · saves ${money(c.pkgSave)} vs single ${s.unit}s` : ""}${c.extra ? ` · extra area ${c.extra}% off` : ""}</small></div>
         <div class="line-total num">${money(c.sub)}${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}<small style="display:block;font-weight:400;font-size:12px;color:var(--ink-faint)">${c.visits} visit${c.visits === 1 ? "" : "s"}</small></div></div>
       ${/^lhr-/.test(l.id) ? `<label class="f" style="max-width:260px">Body area<select data-area="${l.key}"><option value="">Choose an area</option>${LHR_AREAS.map(([a, t]) => `<option value="${a}"${l.area === a ? " selected" : ""}>${a} (${LHR_TIER_NAME[t]})</option>`).join("")}</select></label><label class="f" style="max-width:200px">Package<select data-lpkgline="${l.key}">${[["1", "Single session"], ["p3", "3-session package"], ["p6", "6-session package"]].map(([v, t]) => `<option value="${v}"${l.id.endsWith("-" + v) ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}
-      ${(() => { const w = safetyFor(l.id); return w.stop.length ? `<div class="safe-warn stop"><b>Not advised.</b> ${w.stop.join(" ")}</div>` : w.care.length ? `<div class="safe-warn care"><b>Caution.</b> ${w.care.join(" ")}</div>` : ""; })()}
+      ${(() => { const w = safetyFor(l.id); const cl = deviceClash(l); if (cl) w.care.push(cl); return w.stop.length ? `<div class="safe-warn stop"><b>Not advised.</b> ${w.stop.join(" ")}</div>` : w.care.length ? `<div class="safe-warn care"><b>Caution.</b> ${w.care.join(" ")}</div>` : ""; })()}
       <div class="line-fields">
         <label>${cap(s.unit)}s per visit<input class="qty-in num" type="number" min="0" step="1" data-f="qty" data-line="${l.key}" value="${l.qty}"></label>
         <label>Price per ${s.unit} ($)<input class="price-in num" type="number" min="0" step="0.01" data-f="price" data-line="${l.key}" value="${r2(l.price)}"></label>
@@ -1099,10 +1099,11 @@ $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon")
 $("suggest").addEventListener("click", () => {
   const want = [], skippedSafe = new Set(); (plan.event ? ["__event"] : []).concat(plan.goals.filter(g => g !== "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) { if (safetyHard(o.id)) skippedSafe.add(o.id); else want.push(o); } }));
   const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
-  const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (plan.sex === "m" && byId[o.id].unit === "unit") l.qty = Math.round(l.qty * 1.5 / 5) * 5; if (o.months) l.months = o.months.slice(); return l; };
-  plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
+  const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (plan.sex === "m" && byId[o.id].unit === "unit") l.qty = Math.round(l.qty * 1.5 / 5) * 5; if (o.months) l.months = o.months.slice(); if (o.fix) l.evFix = true; return l; };
+  plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== (l.sugM || l.months.join("."))) { updated++; added--; return false; } return true; });
   const have = new Set(plan.lines.map(l => l.id));
-  want.forEach(o => { if (have.has(o.id)) return; const l = fresh(o); l.sug = sugSig(l); plan.lines.push(l); have.add(o.id); added++; });
+  want.forEach(o => { if (have.has(o.id)) return; const l = fresh(o); l.sugM = l.months.join("."); l.sug = sugSig(l); plan.lines.push(l); have.add(o.id); added++; });
+  spaceDevices();
   changed(true);
   const b = $("suggest"); const t = b.textContent; b.textContent = added || removed || updated || skippedSafe.size ? `Added ${added}, removed ${removed}${updated ? ", updated " + updated : ""}${skippedSafe.size ? ", skipped " + skippedSafe.size + " for safety" : ""}` : "Already up to date"; setTimeout(() => { b.textContent = t; }, 1800);
 });
@@ -1125,7 +1126,7 @@ function eventSvcs() {
     const ok = o.days.map(evDate).map(d => d >= t0 ? evMonth(d) : null);
     for (let i = ok.length - 2; i >= 0; i--) if (ok[i] != null && ok[i + 1] != null && ok[i] >= ok[i + 1]) ok[i] = ok[i + 1] - 1;
     const fits = ok.map(m => m != null && m >= 0 && m <= 11);
-    if (fits.every(Boolean)) { const r = { id: o.id, months: ok }; if (o.qty) r.qty = o.qty; out.push(r); return; }
+    if (fits.every(Boolean)) { const r = { id: o.id, months: ok, fix: true }; if (o.qty) r.qty = o.qty; out.push(r); return; }
     if (o.single && byId[o.single]) { const ms = [...new Set(ok.filter((m, i) => fits[i]))]; if (ms.length) out.push({ id: o.single, months: ms }); }
   });
   return out;
@@ -1205,6 +1206,24 @@ $("c-event").addEventListener("change", e => {
   }
   renderEvent(); changed(true);
 });
+// Skin devices (microneedling, RF, NouvaDerm, PlaDuoPro, IPL) go in separate months so visits are about 4 weeks apart.
+const DEVICE = /^(dp|sc|nv|pd|sr|ipl)-|^renewal12$/;
+function isDevice(id) { return DEVICE.test(id) && !/^nv-(grow|scalp)/.test(id) && !/^sc-hair/.test(id); }
+function spaceDevices() {
+  const used = new Set(), movable = [];
+  plan.lines.forEach(l => { if (!isDevice(l.id)) return;
+    if (l.sug && l.sug === sugSig(l) && l.sugM && !l.evFix) movable.push(l); else l.months.forEach(m => used.add(m)); });
+  movable.forEach(l => {
+    const base = l.sugM.split(".").map(Number); const top = Math.max(...base); let put = base;
+    for (let k = 0; top + k <= 11; k++) { const ms = base.map(m => m + k); if (ms.every(m => !used.has(m))) { put = ms; break; } }
+    l.months = put; put.forEach(m => used.add(m)); l.sug = sugSig(l);
+  });
+}
+function deviceClash(l) {
+  if (!isDevice(l.id)) return "";
+  const hit = l.months.filter(m => plan.lines.some(o => o !== l && isDevice(o.id) && o.months.includes(m)));
+  return hit.length ? `Another skin device treatment is also in ${hit.map(m => monthLabel(m)).join(", ")}. Space them about 4 weeks apart.` : "";
+}
 function sugSig(l) { return [l.id, l.qty, l.price, l.disc, l.months.join(".")].join("|"); }
 $("catalog").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; plan.lines.push(mkLine(b.dataset.add)); changed(true); });
 $("q").addEventListener("input", renderCatalog);
