@@ -390,13 +390,16 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <label class="f" for="c-start">Plan starts<input id="c-start" type="month"></label>
           <label class="f" for="c-date">Consult date<input id="c-date" type="date"></label>
         </div>
+        <div class="f" style="gap:6px">Event <small class="hint">optional. For a wedding or big day, pick the date and treatments are timed back from it.</small>
+          <div class="row" style="display:flex;gap:8px;align-items:center"><input id="c-event" type="date" aria-label="Event date" style="flex:1"><button class="btn btn-sm" id="event-clear" type="button">Clear</button></div>
+          <small class="hint" id="event-hint"></small>
+        </div>
         <div class="f" style="gap:6px">Age group <small class="hint">tap to pick the goals most clients this age come in for</small>
           <div class="chips" id="age-chips"></div>
         </div>
         <div class="f" style="gap:6px">Goals
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
-          <div class="lhr-areas" id="event-box" hidden><label class="f" for="c-event" style="gap:4px"><span class="sub-h">Event date <span>treatments are timed back from this day</span></span><input id="c-event" type="date"></label><small class="hint" id="event-hint"></small></div>
         </div>
         <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button><button class="btn btn-sm" id="reset-plan" title="Removes all treatments but keeps the client, age group and goals">Reset plan</button></div>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
@@ -901,7 +904,7 @@ function monthLabel(i, long) { const [y, m] = (plan.start || nextMonth()).split(
 function renderGoals() {
   const age = AGES.find(a => a.id === plan.age);
   $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
-  $("goal-chips").innerHTML = GOALS.map(g => `<button class="chip${age && age.goals.includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
+  $("goal-chips").innerHTML = GOALS.filter(g => g.id !== "event").map(g => `<button class="chip${age && age.goals.includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
   renderEvent();
   const on = plan.goals.includes("smooth");
   $("lhr-areas").hidden = !on;
@@ -1011,7 +1014,7 @@ function planNoteText() {
   const goals = plan.goals.map(g => (GOALS.find(x => x.id === g) || {}).label).filter(Boolean);
   const out = [];
   out.push(`AURORA 12-MONTH PLAN${tier ? " (" + tier[1] + " option)" : ""}${dt ? ", consult " + dt : ""}`);
-  if (plan.event && plan.goals.includes("event")) out.push(`Event: ${eventLabel(false)}`);
+  if (plan.event) out.push(`Event: ${eventLabel(false)}`);
   out.push(`Total ${money(t.total)} (about ${money(t.perVisit)} per visit), ${t.visits} visits, starts ${monthLabel(0, true)}${{ full: ", whole plan paid in full by cash or Zelle, " + plan.planDisc + "% off", series: ", series paid by cash or Zelle, " + serPct() + "% off series", visit: ", paid per visit or by card" }[payMode()]}`);
   if (goals.length) out.push("Goals: " + goals.join(", "));
   plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
@@ -1047,7 +1050,7 @@ $("bv-note").addEventListener("click", saveToBoulevard);
 $("bv-note2").addEventListener("click", saveToBoulevard);
 function renderSaved() { renderFollowUps(); renderPhotos(); renderCareChips(); }
 function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-function fillForm() { renderPayTog(); $("c-prov").value = provider().id; $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
+function fillForm() { renderPayTog(); if ($("c-event")) renderEvent(); $("c-prov").value = provider().id; $("c-phone").value = plan.phone || ""; $("c-name").value = plan.name; $("c-start").value = plan.start; $("c-date").value = plan.date; $("c-notes").value = plan.notes; $("p-disc").value = plan.planDisc; }
 function renderAll() { renderGoals(); renderCatalog(); renderLines(); renderTotals(); renderTiers(); renderSaved(); }
 function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderTotals(); renderTiers(); }
 
@@ -1064,7 +1067,7 @@ $("lhr-areas").addEventListener("click", e => {
 });
 $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon") return; plan.lhrAddon = e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(true); });
 $("suggest").addEventListener("click", () => {
-  const want = []; plan.goals.slice().sort((a, b) => (b === "event") - (a === "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
+  const want = []; (plan.event ? ["__event"] : []).concat(plan.goals.filter(g => g !== "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
   const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
   const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); return l; };
   plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
@@ -1097,19 +1100,20 @@ function eventSvcs() {
   });
   return out;
 }
-function goalSvcs(g) { return g === "event" && plan.event ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
+function goalSvcs(g) { return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
 function eventLabel(long) { return plan.event ? new Date(plan.event + "T12:00:00").toLocaleDateString("en-US", { weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", year: "numeric" }) : ""; }
 function renderEvent() {
-  const on = plan.goals.includes("event"); $("event-box").hidden = !on; if (!on) return;
   $("c-event").value = plan.event || "";
-  let h = "Pick the date, then tap Update suggested treatments.";
+  let h = "No event. Leave blank for a regular 12-month plan.";
+  $("event-clear").hidden = !plan.event;
   if (plan.event) {
     const wk = Math.floor((new Date(plan.event + "T12:00:00") - evToday()) / 6048e5);
-    h = wk < 0 ? "This date has passed." : wk >= 12 ? `${wk} weeks away: full plan with Scarlet Pro, AquaFirme, Botox and Glow & Crown.` : wk >= 3 ? `${wk} weeks away: too close for a Scarlet Pro series, so the plan uses AquaFirme, Botox and Glow & Crown.` : `${wk === 1 ? "1 week" : wk + " weeks"} away: only no-downtime treatments fit now.`;
+    h = wk < 0 ? "This date has passed." : wk >= 12 ? `${wk} weeks away. Tap Update suggested treatments for the full event plan: Scarlet Pro, AquaFirme, Botox and Glow & Crown.` : wk >= 3 ? `${wk} weeks away. Tap Update suggested treatments. It is too close for a Scarlet Pro series, so the plan uses AquaFirme, Botox and Glow & Crown.` : `${wk === 1 ? "1 week" : wk + " weeks"} away. Tap Update suggested treatments for the no-downtime treatments that still fit.`;
     if (wk >= 0 && evMonth(new Date(plan.event + "T12:00:00")) > 11) h += " The event is more than 12 months after the plan start.";
   }
   $("event-hint").textContent = h;
 }
+$("event-clear").addEventListener("click", () => { plan.event = ""; renderEvent(); changed(true); });
 $("c-event").addEventListener("change", e => {
   plan.event = e.target.value || "";
   if (plan.event) { // start the plan early enough for the first event visit, but never before this month
@@ -1196,7 +1200,7 @@ function renderClient() {
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
   const dt = plan.date ? new Date(plan.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>${esc(provider().name)}</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>${plan.event && plan.goals.includes("event") ? `<div>Your event <b>${eventLabel(true)}</b></div>` : ""}`;
+  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>${esc(provider().name)}</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>${plan.event ? `<div>Your event <b>${eventLabel(true)}</b></div>` : ""}`;
   const goals = plan.goals.map(g => GOALS.find(x => x.id === g)).filter(Boolean);
   $("r-goals").innerHTML = goals.length ? goals.map(g => `<span class="goal">${g.label}</span>`).join("") : `<span class="goal">A refreshed, natural you</span>`;
   $("r-notes").textContent = plan.notes ? "“" + plan.notes + "”" : ""; $("r-notes").hidden = !plan.notes;
