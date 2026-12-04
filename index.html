@@ -119,6 +119,12 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 
 .plan-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
 .lines { display: flex; flex-direction: column; gap: 12px; }
+.safe-warn { border-radius: 10px; padding: 8px 10px; font-size: 13.5px; line-height: 1.4; }
+.safe-warn.stop { background: #FBEAEA; color: #8A1F1F; border: 1px solid #E8B9B9; }
+.safe-warn.care { background: #FFF6E5; color: #6B4E17; border: 1px solid #EBD6A8; }
+.bk-remind { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border: 1px solid #EBD6A8; background: #FFF6E5; color: #6B4E17; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.bk-remind[hidden], .safe-warn[hidden] { display: none; }
+.policy-line { display: block; margin-top: 10px; font-size: 14px; color: #3A4A4B; }
 .line { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--surface); display: grid; gap: 10px; }
 .line-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
 .line-top b { font-weight: 600; font-size: 15px; }
@@ -381,6 +387,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
 <main id="builder-view">
   <div class="wrap builder">
     <div class="side">
+      <div class="bk-remind" id="bk-remind" hidden><span id="bk-remind-t"></span><button class="btn btn-sm btn-gold" id="bk-remind-go" type="button">Back up now</button></div>
       <section class="panel" aria-labelledby="h-client">
         <div><div class="eyebrow">Client</div><h2 id="h-client">Who is this plan for.</h2></div>
         <label class="f" for="c-name">Client name<input id="c-name" placeholder="e.g. Jessica T."></label>
@@ -400,6 +407,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         </div>
         <div class="f" style="gap:6px">Age group <small class="hint">tap to pick the goals most clients this age come in for</small>
           <div class="chips" id="age-chips"></div>
+        </div>
+        <div class="f" style="gap:6px">Safety check <small class="hint">tap any that apply. Suggestions skip treatments marked not advised, and each treatment shows a warning.</small>
+          <div class="chips" id="safe-chips"></div>
         </div>
         <div class="f" style="gap:6px">Skin type <small class="hint">sets the tone and sun spot treatment: IPL for lighter skin, NouvaDerm for medium to deeper skin</small>
           <div class="chips" id="skin-chips"></div>
@@ -432,6 +442,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <div class="row"><button class="btn btn-sm btn-gold" id="save">Save this plan</button><button class="btn btn-sm" id="new">Start a new plan</button><button class="btn btn-sm" id="bv-note2">Save to Boulevard notes</button></div>
         <div class="row bk-row"><button class="btn btn-sm" id="bk-save">Back up all plans</button><button class="btn btn-sm" id="bk-load">Restore from backup</button><input type="file" id="bk-file" accept=".json,application/json" hidden></div>
         <small class="bk-msg" id="bk-msg" role="status"></small>
+        <label class="f" for="policy-in">Policy line above the client's signature <small class="hint">edit to match your cancellation and refund policy. Saved on this device.</small><textarea id="policy-in" rows="3"></textarea></label>
         <div class="fu-due" id="fu-due" role="status"></div>
         <div class="saved-list" id="saved-list"></div>
       </section>
@@ -913,6 +924,7 @@ function renderGoals() {
   $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
   $("goal-chips").innerHTML = GOALS.filter(g => g.id !== "event").map(g => `<button class="chip${age && ageGoals(age).includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
   renderEvent();
+  $("safe-chips").innerHTML = SAFETY.map(k => `<button class="chip" data-safe="${k.id}" aria-pressed="${(plan.safety || []).includes(k.id)}">${k.label}</button>`).join("");
   $("sex-chips").innerHTML = [["f", "Female"], ["m", "Male"]].map(k => `<button class="chip" data-sex="${k[0]}" aria-pressed="${plan.sex === k[0]}">${k[1]}</button>`).join("");
   $("skin-chips").innerHTML = SKINS.map(k => `<button class="chip" data-skin="${k[0]}" aria-pressed="${plan.skin === k[0]}">${k[1]}</button>`).join("");
   const on = plan.goals.includes("smooth");
@@ -939,6 +951,7 @@ function renderLines() {
       <div class="line-top"><div><b>${dispName(l)}</b><small>${s.cat}${l.series ? ` · Series, ${l.series.single ? Math.round((1 - l.price / l.series.single) * 100) : l.series.pct}% off` : s.course ? " · " + s.course : ""}${c.pkgSave > 0.5 ? ` · saves ${money(c.pkgSave)} vs single ${s.unit}s` : ""}${c.extra ? ` · extra area ${c.extra}% off` : ""}</small></div>
         <div class="line-total num">${money(c.sub)}${c.list > c.sub + 0.5 ? `<s>${money(c.list)}</s>` : ""}<small style="display:block;font-weight:400;font-size:12px;color:var(--ink-faint)">${c.visits} visit${c.visits === 1 ? "" : "s"}</small></div></div>
       ${/^lhr-/.test(l.id) ? `<label class="f" style="max-width:260px">Body area<select data-area="${l.key}"><option value="">Choose an area</option>${LHR_AREAS.map(([a, t]) => `<option value="${a}"${l.area === a ? " selected" : ""}>${a} (${LHR_TIER_NAME[t]})</option>`).join("")}</select></label><label class="f" style="max-width:200px">Package<select data-lpkgline="${l.key}">${[["1", "Single session"], ["p3", "3-session package"], ["p6", "6-session package"]].map(([v, t]) => `<option value="${v}"${l.id.endsWith("-" + v) ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}
+      ${(() => { const w = safetyFor(l.id); return w.stop.length ? `<div class="safe-warn stop"><b>Not advised.</b> ${w.stop.join(" ")}</div>` : w.care.length ? `<div class="safe-warn care"><b>Caution.</b> ${w.care.join(" ")}</div>` : ""; })()}
       <div class="line-fields">
         <label>${cap(s.unit)}s per visit<input class="qty-in num" type="number" min="0" step="1" data-f="qty" data-line="${l.key}" value="${l.qty}"></label>
         <label>Price per ${s.unit} ($)<input class="price-in num" type="number" min="0" step="0.01" data-f="price" data-line="${l.key}" value="${r2(l.price)}"></label>
@@ -1026,6 +1039,7 @@ function planNoteText() {
   if (plan.event) out.push(`Event: ${eventLabel(false)}`);
   out.push(`Total ${money(t.total)} (about ${money(t.perVisit)} per visit), ${t.visits} visits, starts ${monthLabel(0, true)}${{ full: ", whole plan paid in full by cash or Zelle, " + plan.planDisc + "% off", series: ", series paid by cash or Zelle, " + serPct() + "% off series", visit: ", paid per visit or by card" }[payMode()]}`);
   if (goals.length) out.push("Goals: " + goals.join(", "));
+  if ((plan.safety || []).length) out.push("Safety check: " + plan.safety.map(k => (SAFETY.find(x => x.id === k) || {}).label).filter(Boolean).join(", "));
   plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
     out.push(`${i + 1}. ${dispName(l)}${["unit", "syringe", "vial"].includes(s.unit) ? `, ${l.qty} ${s.unit}${l.qty == 1 ? "" : "s"}/visit` : ""} x${l.months.length}: ${l.months.map(m => monthLabel(m)).join(", ")} = ${money(c.sub)}`); });
   if (plan.opts) out.push("Other options: " + TIERS.filter(x => x[0] !== plan.tier).map(([k, n]) => `${n} ${money(tierTotals(k).total)}`).join(", "));
@@ -1076,14 +1090,14 @@ $("lhr-areas").addEventListener("click", e => {
 });
 $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon") return; plan.lhrAddon = e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(true); });
 $("suggest").addEventListener("click", () => {
-  const want = []; (plan.event ? ["__event"] : []).concat(plan.goals.filter(g => g !== "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
+  const want = [], skippedSafe = new Set(); (plan.event ? ["__event"] : []).concat(plan.goals.filter(g => g !== "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) { if (safetyHard(o.id)) skippedSafe.add(o.id); else want.push(o); } }));
   const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
   const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (plan.sex === "m" && byId[o.id].unit === "unit") l.qty = Math.round(l.qty * 1.5 / 5) * 5; if (o.months) l.months = o.months.slice(); return l; };
   plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
   const have = new Set(plan.lines.map(l => l.id));
   want.forEach(o => { if (have.has(o.id)) return; const l = fresh(o); l.sug = sugSig(l); plan.lines.push(l); have.add(o.id); added++; });
   changed(true);
-  const b = $("suggest"); const t = b.textContent; b.textContent = added || removed || updated ? `Added ${added}, removed ${removed}${updated ? ", updated " + updated : ""}` : "Already up to date"; setTimeout(() => { b.textContent = t; }, 1800);
+  const b = $("suggest"); const t = b.textContent; b.textContent = added || removed || updated || skippedSafe.size ? `Added ${added}, removed ${removed}${updated ? ", updated " + updated : ""}${skippedSafe.size ? ", skipped " + skippedSafe.size + " for safety" : ""}` : "Already up to date"; setTimeout(() => { b.textContent = t; }, 1800);
 });
 // A suggested line keeps its fingerprint; once it is edited (qty, price, months), it counts as hand-made and stays.
 // Event plan: days before the event for each visit. Scarlet ends 4 weeks out, toxin peaks at about 2 weeks,
@@ -1120,6 +1134,30 @@ $("sex-chips").addEventListener("click", e => {
   // If the goals are still the age group's picks, swap them for the new choice; hand-picked goals stay.
   if (a && ageGoals(a, was).join() === plan.goals.join()) plan.goals = ageGoals(a, now);
   plan.sex = now; renderGoals(); store(LS_DRAFT, plan); setTimeout(renderCareChips, 0);
+});
+// Safety screen. Groups by service id. "stop" = not advised (skipped by suggestions), "care" = caution note.
+const SAFE_GROUPS = {
+  inj: /^(botox|dys|xeo|jeu|tox|evo)-/, prp: /prp/, needle: /^(dp|sc|nv|pd|sr)-|^renewal12$/,
+  light: /^(ipl|lhr)-/, pmu: /^pmu-/, lips: /lip/
+};
+const SAFETY = [
+  { id: "preg", label: "Pregnant or nursing", stop: ["inj", "prp", "needle", "light", "pmu"], msg: "Not advised while pregnant or nursing." },
+  { id: "acc", label: "Accutane in the last 6 months", stop: ["needle", "light", "pmu"], msg: "Not advised within 6 months of isotretinoin (Accutane)." },
+  { id: "tan", label: "Tan or strong sun in the last 2 weeks", stop: ["light"], care: ["needle"], msg: "Wait until the tan fades (about 2 weeks of sun protection)." },
+  { id: "hsv", label: "Gets cold sores", care: ["needle", "lips", "light"], msg: "Cold sore history: consider antiviral before treatment." },
+  { id: "thin", label: "Blood thinners or fish oil", care: ["inj", "prp", "needle", "pmu"], msg: "Higher bruising risk: review blood thinners and supplements." }
+];
+function safetyFor(id) {
+  const out = { stop: [], care: [] };
+  (plan.safety || []).forEach(k => { const r = SAFETY.find(x => x.id === k); if (!r) return;
+    if ((r.stop || []).some(g => SAFE_GROUPS[g].test(id))) out.stop.push(r.msg);
+    else if ((r.care || []).some(g => SAFE_GROUPS[g].test(id))) out.care.push(r.msg); });
+  return out;
+}
+function safetyHard(id) { return safetyFor(id).stop.length > 0; }
+$("safe-chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-safe]"); if (!b) return; const k = b.dataset.safe; const cur = plan.safety || [];
+  plan.safety = cur.includes(k) ? cur.filter(x => x !== k) : cur.concat(k); renderGoals(); changed(true);
 });
 const SKINS = [["light", "Lighter (Fitzpatrick I–III)"], ["deep", "Medium to deeper (IV–VI)"]];
 $("skin-chips").addEventListener("click", e => { const b = e.target.closest("[data-skin]"); if (!b) return; plan.skin = plan.skin === b.dataset.skin ? "" : b.dataset.skin; renderGoals(); store(LS_DRAFT, plan); });
@@ -1481,7 +1519,7 @@ function renderClientMem() {
 function signValid() { const sg = plan.sign; return !!(sg && sg.img && sg.tier === (plan.tier || "") && Math.abs(sg.total - totals().total) < 0.5); }
 function renderSign() {
   const t = totals(); const tier = plan.opts ? TIERS.find(x => x[0] === plan.tier) : null; const nm = plan.name || "the client";
-  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${{ full: "with the whole plan paid in full by cash or Zelle", series: "with each series paid by cash or Zelle", visit: `paid per visit or by card (about ${money(t.perVisit)} per visit)` }[payMode()]}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.`;
+  $("r-sign-text").innerHTML = `I, <b>${esc(nm)}</b>, would like to begin my ${tier ? `<b>${tier[1]}</b> ` : ""}12-month plan of <b class="num">${money(t.total)}</b>, ${{ full: "with the whole plan paid in full by cash or Zelle", series: "with each series paid by cash or Zelle", visit: `paid per visit or by card (about ${money(t.perVisit)} per visit)` }[payMode()]}, starting ${monthLabel(0, true)}. I understand that timing and units may change based on how my skin responds, and that plan pricing is valid for 30 days.${policyText() ? `<span class="policy-line">${esc(policyText())}</span>` : ""}`;
   const box = $("sign-box"); const sg = plan.sign;
   if (signValid()) {
     box.innerHTML = `<img class="sig-img" alt="Client signature" src="${sg.img}"><div class="meta">Signed by <b>${esc(nm)}</b> on ${fmtDate(sg.date)}</div><div class="row" data-html2canvas-ignore><button class="btn btn-sm" id="sig-redo">Sign again</button></div>`;
@@ -1572,17 +1610,32 @@ function renderBA() {
 // ---------- Backup and restore ----------
 // One JSON file holds every saved plan (with follow-ups, signatures and photos) and the price list edits.
 // Restore merges by plan, keeping whichever copy changed last, so it also moves plans between devices.
+const LS_POLICY = "aurora-policy", POLICY_DEFAULT = "Prepaid series and plans follow Aurora MD's cancellation and refund policy, which was reviewed with me today.";
+function policyText() { let v = null; try { v = localStorage.getItem(LS_POLICY); } catch (e) {} return v === null ? POLICY_DEFAULT : v; }
+$("policy-in").value = policyText();
+$("policy-in").addEventListener("input", e => { try { localStorage.setItem(LS_POLICY, e.target.value); } catch (err) {} });
+// Weekly backup reminder: plans live only on this device.
+const LS_LASTBK = "aurora-last-backup";
+function markBackup() { try { localStorage.setItem(LS_LASTBK, String(Date.now())); } catch (e) {} renderBkRemind(); }
+function renderBkRemind() {
+  const el = $("bk-remind"); if (!el) return; let last = 0; try { last = Number(localStorage.getItem(LS_LASTBK)) || 0; } catch (e) {}
+  const n = (typeof saved !== "undefined" && saved) ? saved.length : 0; const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+  const due = n > 0 && (days === null || days >= 7);
+  el.hidden = !due; if (due) $("bk-remind-t").textContent = days === null ? `You have ${n} saved plan${n === 1 ? "" : "s"} and no backup yet. Plans live only on this device.` : `Last backup was ${days} days ago. Back up weekly so a lost device doesn't lose plans.`;
+}
 function bkMsg(t) { $("bk-msg").textContent = t; if (t) setTimeout(() => { if ($("bk-msg").textContent === t) $("bk-msg").textContent = ""; }, 8000); }
+$("bk-remind-go").addEventListener("click", () => $("bk-save").click());
+setTimeout(renderBkRemind, 0); $("save").addEventListener("click", () => setTimeout(renderBkRemind, 0));
 $("bk-save").addEventListener("click", async () => {
   if (plan.name && plan.lines.length && plan.name !== "Example client") upsertSaved(true);
   let prices = {}; try { prices = JSON.parse(localStorage.getItem(LS_PRICES)) || {}; } catch (e) {}
   const data = { app: "aurora-plans", version: 1, exported: new Date().toISOString(), plans: saved, prices };
   const d = new Date(); const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const file = new File([JSON.stringify(data)], `Aurora Plans backup ${stamp}.json`, { type: "application/json" });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Aurora Plans backup" }); bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} ready. Save it to Files or iCloud Drive.`); return; } }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Aurora Plans backup" }); bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} ready. Save it to Files or iCloud Drive.`); markBackup(); return; } }
   catch (err) { if (err && err.name === "AbortError") return; }
   const url = URL.createObjectURL(file); const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-  bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} saved to Downloads.`);
+  bkMsg(`Backup of ${saved.length} plan${saved.length === 1 ? "" : "s"} saved to Downloads.`); markBackup();
 });
 $("bk-load").addEventListener("click", () => { $("bk-file").value = ""; $("bk-file").click(); });
 $("bk-file").addEventListener("change", async e => {
