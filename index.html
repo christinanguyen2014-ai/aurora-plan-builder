@@ -390,6 +390,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <label class="f" for="c-start">Plan starts<input id="c-start" type="month"></label>
           <label class="f" for="c-date">Consult date<input id="c-date" type="date"></label>
         </div>
+        <div class="row" style="align-self:flex-start"><button class="btn btn-sm" id="reset-plan" title="Removes all treatments but keeps the client, age group and goals">Reset plan</button></div>
         <div class="f" style="gap:6px">Event <small class="hint">optional. For a wedding or big day, pick the date and treatments are timed back from it.</small>
           <div class="row" style="display:flex;gap:8px;align-items:center"><input id="c-event" type="date" aria-label="Event date" style="flex:1"><button class="btn btn-sm" id="event-clear" type="button">Clear</button></div>
           <small class="hint" id="event-hint"></small>
@@ -407,7 +408,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
         </div>
-        <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button><button class="btn btn-sm" id="reset-plan" title="Removes all treatments but keeps the client, age group and goals">Reset plan</button></div>
+        <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button></div>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
         <div class="f" style="gap:6px">Daily care routine <small class="hint">shows on the client roadmap. Picked from the goals until you tap one.</small>
           <div class="chips" id="care-chips"></div>
