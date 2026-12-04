@@ -396,6 +396,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <div class="f" style="gap:6px">Goals
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
+          <div class="lhr-areas" id="event-box" hidden><label class="f" for="c-event" style="gap:4px"><span class="sub-h">Event date <span>treatments are timed back from this day</span></span><input id="c-event" type="date"></label><small class="hint" id="event-hint"></small></div>
         </div>
         <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button><button class="btn btn-sm" id="reset-plan" title="Removes all treatments but keeps the client, age group and goals">Reset plan</button></div>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
@@ -901,6 +902,7 @@ function renderGoals() {
   const age = AGES.find(a => a.id === plan.age);
   $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
   $("goal-chips").innerHTML = GOALS.map(g => `<button class="chip${age && age.goals.includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
+  renderEvent();
   const on = plan.goals.includes("smooth");
   $("lhr-areas").hidden = !on;
   if (on) $("lhr-areas").innerHTML = `<small class="sub-h">Laser hair body areas <span>tap to add an area</span></small><div class="addon">Package <span class="seg" role="group" aria-label="Package size">${["p3", "p6"].map(k => `<button class="chip chip-sm" data-lpkg="${k}" aria-pressed="${lhrPkg() === k}">${k === "p3" ? "3 sessions" : "6 sessions"}</button>`).join("")}</span></div><label class="addon">Each extra area <input id="lhr-addon" class="num" type="number" min="0" max="100" step="1" value="${lhrAddonPct()}"> % off <span>(the priciest area stays full price)</span></label>` + LHR_TIERS.map(([k, n, single, pkg, areas]) => `<div class="tier-row"><span class="tier-n">${n} <em class="num">${money(single)} · 3 for ${money(lhrP3(single))} · 6 for ${money(pkg)}</em></span><div class="chips">${areas.map(a => `<button class="chip chip-sm" data-larea="${a}" aria-pressed="${plan.lines.some(l => /^lhr-/.test(l.id) && l.area === a)}">${a}</button>`).join("")}</div></div>`).join("");
@@ -1009,6 +1011,7 @@ function planNoteText() {
   const goals = plan.goals.map(g => (GOALS.find(x => x.id === g) || {}).label).filter(Boolean);
   const out = [];
   out.push(`AURORA 12-MONTH PLAN${tier ? " (" + tier[1] + " option)" : ""}${dt ? ", consult " + dt : ""}`);
+  if (plan.event && plan.goals.includes("event")) out.push(`Event: ${eventLabel(false)}`);
   out.push(`Total ${money(t.total)} (about ${money(t.perVisit)} per visit), ${t.visits} visits, starts ${monthLabel(0, true)}${{ full: ", whole plan paid in full by cash or Zelle, " + plan.planDisc + "% off", series: ", series paid by cash or Zelle, " + serPct() + "% off series", visit: ", paid per visit or by card" }[payMode()]}`);
   if (goals.length) out.push("Goals: " + goals.join(", "));
   plan.lines.forEach((l, i) => { const s = byId[l.id]; const c = lineCalc(l);
@@ -1061,7 +1064,7 @@ $("lhr-areas").addEventListener("click", e => {
 });
 $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon") return; plan.lhrAddon = e.target.value === "" ? 0 : Math.min(100, Math.max(0, Number(e.target.value) || 0)); changed(true); });
 $("suggest").addEventListener("click", () => {
-  const want = []; plan.goals.forEach(g => (GOALS.find(x => x.id === g) || { svcs: [] }).svcs.forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
+  const want = []; plan.goals.slice().sort((a, b) => (b === "event") - (a === "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
   const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
   const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); return l; };
   plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
@@ -1071,6 +1074,52 @@ $("suggest").addEventListener("click", () => {
   const b = $("suggest"); const t = b.textContent; b.textContent = added || removed || updated ? `Added ${added}, removed ${removed}${updated ? ", updated " + updated : ""}` : "Already up to date"; setTimeout(() => { b.textContent = t; }, 1800);
 });
 // A suggested line keeps its fingerprint; once it is edited (qty, price, months), it counts as hand-made and stays.
+// Event plan: days before the event for each visit. Scarlet ends 4 weeks out, toxin peaks at about 2 weeks,
+// the last facial lands 5 days out, and the head spa the day before. Visits that would fall before today are dropped.
+const EVENT_PLAN = [
+  { id: "sc-3", days: [84, 56, 28] },
+  { id: "aq-bes-3", days: [63, 35, 5], single: "aq-bes" },
+  { id: "botox-ap", days: [19], qty: 30 },
+  { id: "hs-glow", days: [1] }
+];
+function evDate(days) { const d = new Date(plan.event + "T12:00:00"); d.setDate(d.getDate() - days); return d; }
+function evMonth(d) { const [y, m] = (plan.start || nextMonth()).split("-").map(Number); return (d.getFullYear() - y) * 12 + d.getMonth() - (m - 1); }
+function evToday() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+function eventSvcs() {
+  const out = [], t0 = evToday();
+  EVENT_PLAN.forEach(o => {
+    if (!byId[o.id]) return;
+    const ok = o.days.map(evDate).map(d => d >= t0 ? evMonth(d) : null);
+    for (let i = ok.length - 2; i >= 0; i--) if (ok[i] != null && ok[i + 1] != null && ok[i] >= ok[i + 1]) ok[i] = ok[i + 1] - 1;
+    const fits = ok.map(m => m != null && m >= 0 && m <= 11);
+    if (fits.every(Boolean)) { const r = { id: o.id, months: ok }; if (o.qty) r.qty = o.qty; out.push(r); return; }
+    if (o.single && byId[o.single]) { const ms = [...new Set(ok.filter((m, i) => fits[i]))]; if (ms.length) out.push({ id: o.single, months: ms }); }
+  });
+  return out;
+}
+function goalSvcs(g) { return g === "event" && plan.event ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
+function eventLabel(long) { return plan.event ? new Date(plan.event + "T12:00:00").toLocaleDateString("en-US", { weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", year: "numeric" }) : ""; }
+function renderEvent() {
+  const on = plan.goals.includes("event"); $("event-box").hidden = !on; if (!on) return;
+  $("c-event").value = plan.event || "";
+  let h = "Pick the date, then tap Update suggested treatments.";
+  if (plan.event) {
+    const wk = Math.floor((new Date(plan.event + "T12:00:00") - evToday()) / 6048e5);
+    h = wk < 0 ? "This date has passed." : wk >= 12 ? `${wk} weeks away: full plan with Scarlet Pro, AquaFirme, Botox and Glow & Crown.` : wk >= 3 ? `${wk} weeks away: too close for a Scarlet Pro series, so the plan uses AquaFirme, Botox and Glow & Crown.` : `${wk === 1 ? "1 week" : wk + " weeks"} away: only no-downtime treatments fit now.`;
+    if (wk >= 0 && evMonth(new Date(plan.event + "T12:00:00")) > 11) h += " The event is more than 12 months after the plan start.";
+  }
+  $("event-hint").textContent = h;
+}
+$("c-event").addEventListener("change", e => {
+  plan.event = e.target.value || "";
+  if (plan.event) { // start the plan early enough for the first event visit, but never before this month
+    const first = evDate(84), now = new Date();
+    const want = new Date(Math.max(new Date(now.getFullYear(), now.getMonth(), 1), new Date(first.getFullYear(), first.getMonth(), 1)));
+    const ws = want.getFullYear() + "-" + String(want.getMonth() + 1).padStart(2, "0");
+    if (!plan.start || ws < plan.start || evMonth(new Date(plan.event + "T12:00:00")) > 11) { plan.start = ws; fillForm(); }
+  }
+  renderEvent(); changed(true);
+});
 function sugSig(l) { return [l.id, l.qty, l.price, l.disc, l.months.join(".")].join("|"); }
 $("catalog").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return; plan.lines.push(mkLine(b.dataset.add)); changed(true); });
 $("q").addEventListener("input", renderCatalog);
@@ -1147,7 +1196,7 @@ function renderClient() {
   $("r-title").innerHTML = first ? `${esc(first)}, your year, <em>planned</em>.` : `Your year, <em>planned</em>.`;
   $("r-lede").textContent = `A ${plan.lines.length}-treatment plan built around your goals, timed across twelve months so each visit builds on the last.`;
   const dt = plan.date ? new Date(plan.date + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
-  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>${esc(provider().name)}</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>`;
+  $("r-meta").innerHTML = `<div>Prepared for <b>${esc(plan.name || "you")}</b></div><div>By <b>${esc(provider().name)}</b></div>${dt ? `<div>Consult <b>${dt}</b></div>` : ""}<div>Starts <b>${monthLabel(0, true)}</b></div>${plan.event && plan.goals.includes("event") ? `<div>Your event <b>${eventLabel(true)}</b></div>` : ""}`;
   const goals = plan.goals.map(g => GOALS.find(x => x.id === g)).filter(Boolean);
   $("r-goals").innerHTML = goals.length ? goals.map(g => `<span class="goal">${g.label}</span>`).join("") : `<span class="goal">A refreshed, natural you</span>`;
   $("r-notes").textContent = plan.notes ? "“" + plan.notes + "”" : ""; $("r-notes").hidden = !plan.notes;
