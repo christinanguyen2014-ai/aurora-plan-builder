@@ -397,7 +397,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
         </div>
-        <button class="btn btn-sm" id="suggest" style="align-self:flex-start">Update suggested treatments for these goals</button>
+        <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button><button class="btn btn-sm" id="reset-plan" title="Removes all treatments but keeps the client, age group and goals">Reset plan</button></div>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
         <div class="f" style="gap:6px">Daily care routine <small class="hint">shows on the client roadmap. Picked from the goals until you tap one.</small>
           <div class="chips" id="care-chips"></div>
@@ -1128,6 +1128,14 @@ $("p-disc").addEventListener("input", e => { plan.planDisc = Math.min(100, Math.
 $("save").addEventListener("click", () => {
   upsertSaved();
   $("save").textContent = "Saved"; setTimeout(() => { $("save").textContent = "Save this plan"; }, 1500);
+});
+$("reset-plan").addEventListener("click", () => {
+  const b = $("reset-plan");
+  if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Tap again to clear all treatments"; b.classList.add("btn-gold"); clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.arm; b.textContent = "Reset plan"; b.classList.remove("btn-gold"); }, 3000); return; }
+  clearTimeout(b._t); delete b.dataset.arm; b.classList.remove("btn-gold");
+  plan.lines = []; delete plan.opts; delete plan.tier; delete plan.sign; delete plan.care; plan.pay = "full";
+  fillForm(); renderAll(); changed(true);
+  b.textContent = "Plan cleared"; setTimeout(() => { b.textContent = "Reset plan"; }, 1800);
 });
 $("new").addEventListener("click", () => { plan = blank(); fillForm(); renderAll(); store(LS_DRAFT, plan); });
 // ---------- Client view ----------
