@@ -417,6 +417,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <div class="f" style="gap:6px">Goals
           <div class="chips" id="goal-chips"></div>
           <div class="lhr-areas" id="lhr-areas" hidden></div>
+          <div class="lhr-areas" id="resurf-box" hidden></div>
         </div>
         <div class="row" style="align-self:flex-start;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" id="suggest">Update suggested treatments for these goals</button></div>
         <label class="f" for="c-notes">Note for the client (shows on their roadmap)<textarea id="c-notes" placeholder="e.g. Natural, refreshed results before your wedding in June."></textarea></label>
@@ -776,20 +777,21 @@ S("Consultation", "consult", "Aesthetic, Device, Hair & Wellness Consultation", 
 
 const GOALS = [
   {id:"acne", label:"Acne and breakouts", svcs:["pd-acne3"]},
-  {id:"scars", label:"Acne scars", svcs:["sc-3","nv-s-ref3","dp-face-3"]},
+  {id:"scars", label:"Acne scars", svcs:["sc-3","nv-s-ref3","dp-face-3","pd-resurf"]},
   {id:"pih", label:"Dark marks after acne (PIH)", svcs:["dp-face-3","nv-s-ref3"]},
   {id:"glow", label:"Dull, dehydrated skin", svcs:["aq-bes-3"]},
-  {id:"pores", label:"Enlarged pores and oily skin", svcs:["dp-face-3","aq-exp-3"]},
-  {id:"lines", label:"Fine lines and wrinkles", svcs:["botox-ap"]},
+  {id:"pores", label:"Enlarged pores and oily skin", svcs:["dp-face-3","aq-exp-3","pd-s-ref3"]},
+  {id:"lines", label:"Fine lines and wrinkles", svcs:["botox-ap","pd-s-ref3"]},
   {id:"hair", label:"Hair thinning", svcs:["nv-grow","hs-pep"]},
   {id:"jaw", label:"Jaw clenching, wide jawline", svcs:["tox-masseter"]},
   {id:"smooth", label:"Laser hair reduction", svcs:[]},
   {id:"lashes", label:"Lashes and brows", svcs:["lash-lift"]},
-  {id:"firm", label:"Laxity, loose or sagging skin", svcs:["sc-3"]},
+  {id:"firm", label:"Laxity, loose or sagging skin", svcs:["sc-3","pd-s-rej3"]},
   {id:"melasma", label:"Melasma", svcs:["dp-face-3","aq-bes-3"]},
   {id:"neck", label:"Neck lines and jowls", svcs:["tox-necklift","sc-fn3","nv-neck"]},
   {id:"prevent", label:"Prevention (20s and 30s)", svcs:[{id:"botox-ap", qty:20}, {id:"aq-exp", months:[0,3,6,9]}, "dp-face-3"]},
   {id:"redness", label:"Redness and rosacea", svcs:["ipl-sig3", {id:"lightstim", months:[0,1,2,3]}]},
+  {id:"resurf", label:"Skin resurfacing", svcs:[]},
   {id:"relax", label:"Rest and stress relief", svcs:["hs-sig"]},
   {id:"texture", label:"Rough, uneven texture", svcs:["nv-s-ref3","aq-bes-3"]},
   {id:"shoulders", label:"Shoulder tension, bulky traps", svcs:["tox-trap","hs-royal"]},
@@ -927,6 +929,8 @@ function renderGoals() {
   $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
   $("goal-chips").innerHTML = GOALS.filter(g => g.id !== "event").slice().sort((x, y) => x.label.localeCompare(y.label)).map(g => `<button class="chip${age && ageGoals(age).includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
   renderEvent();
+  { const on = plan.goals.includes("resurf"); $("resurf-box").hidden = !on;
+    if (on) $("resurf-box").innerHTML = `<small class="sub-h">Skin resurfacing <span>pick the depth and device</span></small><div class="addon">Depth <span class="seg" role="group" aria-label="Resurfacing depth">${RESURF_LV.map(k => `<button class="chip chip-sm" data-rlv="${k[0]}" aria-pressed="${resurfLv() === k[0]}">${k[1]}</button>`).join("")}</span></div><div class="addon">Device <span class="seg" role="group" aria-label="Resurfacing device">${[["nv", "NouvaDerm"], ["pd", "PlaDuoPro"]].map(k => `<button class="chip chip-sm" data-rdev="${k[0]}" aria-pressed="${resurfDev() === k[0]}">${k[1]}</button>`).join("")}</span></div><small class="hint">${RESURF_LV.find(k => k[0] === resurfLv())[2]}${plan.skin === "deep" && resurfLv() === "abl" ? " Medium to deeper skin: higher risk of dark marks, so consider sub-ablative." : ""}</small>`; }
   $("safe-chips").innerHTML = SAFETY.map(k => `<button class="chip" data-safe="${k.id}" aria-pressed="${(plan.safety || []).includes(k.id)}">${k.label}</button>`).join("");
   $("sex-chips").innerHTML = [["f", "Female"], ["m", "Male"]].map(k => `<button class="chip" data-sex="${k[0]}" aria-pressed="${plan.sex === k[0]}">${k[1]}</button>`).join("");
   $("skin-chips").innerHTML = SKINS.map(k => `<button class="chip" data-skin="${k[0]}" aria-pressed="${plan.skin === k[0]}">${k[1]}</button>`).join("");
@@ -1156,6 +1160,7 @@ function safetyFor(id) {
     if ((r.stop || []).some(g => SAFE_GROUPS[g].test(id))) out.stop.push(r.msg);
     else if ((r.care || []).some(g => SAFE_GROUPS[g].test(id))) out.care.push(r.msg); });
   if (plan.skin === "deep" && /^nv-(renew|lip-ren|scar-ren|s-renew$|add-rn)/.test(id)) out.care.push("Medium to deeper skin: use NouvaDerm micro/light (REFRESH) settings.");
+  if (plan.skin === "deep" && /^pd-(resurf|add-resurf)$/.test(id)) out.care.push("Medium to deeper skin: high-energy plasma carries more risk of dark marks. Consider REFRESH or REJUVENATE.");
   return out;
 }
 function safetyHard(id) { return safetyFor(id).stop.length > 0; }
@@ -1163,9 +1168,20 @@ $("safe-chips").addEventListener("click", e => {
   const b = e.target.closest("[data-safe]"); if (!b) return; const k = b.dataset.safe; const cur = plan.safety || [];
   plan.safety = cur.includes(k) ? cur.filter(x => x !== k) : cur.concat(k); renderGoals(); changed(true);
 });
+// Skin resurfacing: depth x device. NouvaDerm REFRESH = micro (non-ablative) or light (sub-ablative); RENEW = ablative.
+const RESURF_LV = [["non", "Non-ablative", "Non-ablative: 0–1 day of pinkness. Glow, tone and fine texture."],
+  ["sub", "Sub-ablative", "Sub-ablative: 2–4 days. Texture, pores, mild scars and early laxity."],
+  ["abl", "Ablative", "Ablative: 5–7+ days. Deeper lines, acne scars and laxity."]];
+const RESURF_SVC = { nv: { non: "nv-s-ref3", sub: "nv-s-ref3", abl: "nv-s-renew" }, pd: { non: "pd-s-ref3", sub: "pd-s-rej3", abl: "pd-resurf" } };
+function resurfLv() { return plan.resurf || "sub"; }
+function resurfDev() { return plan.resurfDev || "nv"; }
+$("resurf-box").addEventListener("click", e => {
+  const a = e.target.closest("[data-rlv]"), d = e.target.closest("[data-rdev]"); if (!a && !d) return;
+  if (a) plan.resurf = a.dataset.rlv; if (d) plan.resurfDev = d.dataset.rdev; renderGoals(); store(LS_DRAFT, plan);
+});
 const SKINS = [["light", "Lighter (Fitzpatrick I–III)"], ["deep", "Medium to deeper (IV–VI)"]];
-$("skin-chips").addEventListener("click", e => { const b = e.target.closest("[data-skin]"); if (!b) return; plan.skin = plan.skin === b.dataset.skin ? "" : b.dataset.skin; renderGoals(); store(LS_DRAFT, plan); });
-function goalSvcs(g) { if (g === "tone" && plan.skin === "deep" && byId["nv-s-ref3"]) return ["nv-s-ref3"]; if (g === "redness" && plan.skin === "deep") return [{ id: "lightstim", months: [0, 1, 2, 3] }, "aq-bes-3", "nv-s-ref3"]; return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
+$("skin-chips").addEventListener("click", e => { const b = e.target.closest("[data-skin]"); if (!b) return; plan.skin = plan.skin === b.dataset.skin ? "" : b.dataset.skin; renderGoals(); changed(true); });
+function goalSvcs(g) { if (g === "resurf") return [RESURF_SVC[resurfDev()][resurfLv()]]; if (g === "tone" && plan.skin === "deep" && byId["nv-s-ref3"]) return ["nv-s-ref3"]; if (g === "redness" && plan.skin === "deep") return [{ id: "lightstim", months: [0, 1, 2, 3] }, "aq-bes-3", "nv-s-ref3"]; return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
 function eventLabel(long) { return plan.event ? new Date(plan.event + "T12:00:00").toLocaleDateString("en-US", { weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", year: "numeric" }) : ""; }
 function renderEvent() {
   $("c-event").value = plan.event || "";
