@@ -394,6 +394,9 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
           <div class="row" style="display:flex;gap:8px;align-items:center"><input id="c-event" type="date" aria-label="Event date" style="flex:1"><button class="btn btn-sm" id="event-clear" type="button">Clear</button></div>
           <small class="hint" id="event-hint"></small>
         </div>
+        <div class="f" style="gap:6px">Client <small class="hint">men get about 1.5x toxin units and goals tuned for men</small>
+          <div class="chips" id="sex-chips"></div>
+        </div>
         <div class="f" style="gap:6px">Age group <small class="hint">tap to pick the goals most clients this age come in for</small>
           <div class="chips" id="age-chips"></div>
         </div>
@@ -907,8 +910,9 @@ function monthLabel(i, long) { const [y, m] = (plan.start || nextMonth()).split(
 function renderGoals() {
   const age = AGES.find(a => a.id === plan.age);
   $("age-chips").innerHTML = AGES.map(a => `<button class="chip" data-age="${a.id}" aria-pressed="${plan.age === a.id}">${a.label}</button>`).join("");
-  $("goal-chips").innerHTML = GOALS.filter(g => g.id !== "event").map(g => `<button class="chip${age && age.goals.includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
+  $("goal-chips").innerHTML = GOALS.filter(g => g.id !== "event").map(g => `<button class="chip${age && ageGoals(age).includes(g.id) ? " rec" : ""}" data-goal="${g.id}" aria-pressed="${plan.goals.includes(g.id)}">${g.label}</button>`).join("");
   renderEvent();
+  $("sex-chips").innerHTML = [["f", "Female"], ["m", "Male"]].map(k => `<button class="chip" data-sex="${k[0]}" aria-pressed="${plan.sex === k[0]}">${k[1]}</button>`).join("");
   $("skin-chips").innerHTML = SKINS.map(k => `<button class="chip" data-skin="${k[0]}" aria-pressed="${plan.skin === k[0]}">${k[1]}</button>`).join("");
   const on = plan.goals.includes("smooth");
   $("lhr-areas").hidden = !on;
@@ -1060,7 +1064,7 @@ function changed(full) { store(LS_DRAFT, plan); if (full) renderLines(); renderT
 
 // ---------- Builder events ----------
 $("goal-chips").addEventListener("click", e => { const b = e.target.closest("[data-goal]"); if (!b) return; const g = b.dataset.goal; plan.goals = plan.goals.includes(g) ? plan.goals.filter(x => x !== g) : plan.goals.concat(g); renderGoals(); store(LS_DRAFT, plan); });
-$("age-chips").addEventListener("click", e => { const b = e.target.closest("[data-age]"); if (!b) return; const a = AGES.find(x => x.id === b.dataset.age); if (plan.age === a.id) { plan.age = ""; } else { plan.age = a.id; plan.goals = a.goals.slice(); } renderGoals(); store(LS_DRAFT, plan); });
+$("age-chips").addEventListener("click", e => { const b = e.target.closest("[data-age]"); if (!b) return; const a = AGES.find(x => x.id === b.dataset.age); if (plan.age === a.id) { plan.age = ""; } else { plan.age = a.id; plan.goals = ageGoals(a); } renderGoals(); store(LS_DRAFT, plan); });
 $("lhr-areas").addEventListener("click", e => {
   const pk = e.target.closest("[data-lpkg]"); if (pk) { plan.lhrPkg = pk.dataset.lpkg; renderGoals(); store(LS_DRAFT, plan); return; }
   const b = e.target.closest("[data-larea]"); if (!b) return; const a = LHR_AREAS.find(x => x[0] === b.dataset.larea); if (!a) return;
@@ -1073,7 +1077,7 @@ $("lhr-areas").addEventListener("input", e => { if (e.target.id !== "lhr-addon")
 $("suggest").addEventListener("click", () => {
   const want = []; (plan.event ? ["__event"] : []).concat(plan.goals.filter(g => g !== "event")).forEach(g => goalSvcs(g).forEach(v => { const o = typeof v === "string" ? { id: v } : v; if (byId[o.id] && !want.some(w => w.id === o.id)) want.push(o); }));
   const wantIds = new Set(want.map(o => o.id)); let removed = 0, added = 0, updated = 0;
-  const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (o.months) l.months = o.months.slice(); return l; };
+  const fresh = o => { const l = mkLine(o.id); if (o.qty) l.qty = o.qty; if (plan.sex === "m" && byId[o.id].unit === "unit") l.qty = Math.round(l.qty * 1.5 / 5) * 5; if (o.months) l.months = o.months.slice(); return l; };
   plan.lines = plan.lines.filter(l => { if (!l.sug || l.sug !== sugSig(l)) return true; const o = want.find(w => w.id === l.id); if (!o) { removed++; return false; } const f = fresh(o); if (f.qty !== l.qty || f.months.join(".") !== l.months.join(".")) { updated++; added--; return false; } return true; });
   const have = new Set(plan.lines.map(l => l.id));
   want.forEach(o => { if (have.has(o.id)) return; const l = fresh(o); l.sug = sugSig(l); plan.lines.push(l); have.add(o.id); added++; });
@@ -1104,6 +1108,18 @@ function eventSvcs() {
   });
   return out;
 }
+function ageGoals(a, sex) {
+  const g = a.goals.slice(); if ((sex === undefined ? plan.sex : sex) !== "m") return g;
+  const out = g.filter(x => x !== "lashes" && x !== "lips"); if (!out.includes("hair")) out.push("hair"); return out;
+}
+$("sex-chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-sex]"); if (!b) return;
+  const was = plan.sex || "", now = was === b.dataset.sex ? "" : b.dataset.sex;
+  const a = AGES.find(x => x.id === plan.age);
+  // If the goals are still the age group's picks, swap them for the new choice; hand-picked goals stay.
+  if (a && ageGoals(a, was).join() === plan.goals.join()) plan.goals = ageGoals(a, now);
+  plan.sex = now; renderGoals(); store(LS_DRAFT, plan); setTimeout(renderCareChips, 0);
+});
 const SKINS = [["light", "Lighter (Fitzpatrick I–III)"], ["deep", "Medium to deeper (IV–VI)"]];
 $("skin-chips").addEventListener("click", e => { const b = e.target.closest("[data-skin]"); if (!b) return; plan.skin = plan.skin === b.dataset.skin ? "" : b.dataset.skin; renderGoals(); store(LS_DRAFT, plan); });
 function goalSvcs(g) { if (g === "tone" && plan.skin === "deep" && byId["nv-s-ref3"]) return ["nv-s-ref3"]; return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
