@@ -411,7 +411,7 @@ small.hint { font-weight: 400; color: var(--ink-faint); }
         <div class="f" style="gap:6px">Safety check <small class="hint">tap any that apply. Suggestions skip treatments marked not advised, and each treatment shows a warning.</small>
           <div class="chips" id="safe-chips"></div>
         </div>
-        <div class="f" style="gap:6px">Skin type <small class="hint">sets the sun spot and redness treatments: IPL for lighter skin; NouvaDerm or LightStim for medium to deeper skin</small>
+        <div class="f" style="gap:6px">Skin type <small class="hint">sets the sun spot and redness treatments: IPL for lighter skin; NouvaDerm micro/light (REFRESH) or LightStim for medium to deeper skin</small>
           <div class="chips" id="skin-chips"></div>
         </div>
         <div class="f" style="gap:6px">Goals
@@ -776,7 +776,7 @@ S("Consultation", "consult", "Aesthetic, Device, Hair & Wellness Consultation", 
 
 const GOALS = [
   {id:"acne", label:"Acne and breakouts", svcs:["pd-acne3"]},
-  {id:"scars", label:"Acne scars", svcs:["sc-3","nv-s-ref3"]},
+  {id:"scars", label:"Acne scars", svcs:["sc-3","nv-s-ref3","dp-face-3"]},
   {id:"pih", label:"Dark marks after acne (PIH)", svcs:["dp-face-3","nv-s-ref3"]},
   {id:"glow", label:"Dull, dehydrated skin", svcs:["aq-bes-3"]},
   {id:"pores", label:"Enlarged pores and oily skin", svcs:["dp-face-3","aq-exp-3"]},
@@ -1155,6 +1155,7 @@ function safetyFor(id) {
   (plan.safety || []).forEach(k => { const r = SAFETY.find(x => x.id === k); if (!r) return;
     if ((r.stop || []).some(g => SAFE_GROUPS[g].test(id))) out.stop.push(r.msg);
     else if ((r.care || []).some(g => SAFE_GROUPS[g].test(id))) out.care.push(r.msg); });
+  if (plan.skin === "deep" && /^nv-(renew|lip-ren|scar-ren|s-renew$|add-rn)/.test(id)) out.care.push("Medium to deeper skin: use NouvaDerm micro/light (REFRESH) settings.");
   return out;
 }
 function safetyHard(id) { return safetyFor(id).stop.length > 0; }
@@ -1164,7 +1165,7 @@ $("safe-chips").addEventListener("click", e => {
 });
 const SKINS = [["light", "Lighter (Fitzpatrick I–III)"], ["deep", "Medium to deeper (IV–VI)"]];
 $("skin-chips").addEventListener("click", e => { const b = e.target.closest("[data-skin]"); if (!b) return; plan.skin = plan.skin === b.dataset.skin ? "" : b.dataset.skin; renderGoals(); store(LS_DRAFT, plan); });
-function goalSvcs(g) { if (g === "tone" && plan.skin === "deep" && byId["nv-s-ref3"]) return ["nv-s-ref3"]; if (g === "redness" && plan.skin === "deep") return [{ id: "lightstim", months: [0, 1, 2, 3] }, "aq-bes-3"]; return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
+function goalSvcs(g) { if (g === "tone" && plan.skin === "deep" && byId["nv-s-ref3"]) return ["nv-s-ref3"]; if (g === "redness" && plan.skin === "deep") return [{ id: "lightstim", months: [0, 1, 2, 3] }, "aq-bes-3", "nv-s-ref3"]; return g === "__event" ? eventSvcs() : (GOALS.find(x => x.id === g) || { svcs: [] }).svcs; }
 function eventLabel(long) { return plan.event ? new Date(plan.event + "T12:00:00").toLocaleDateString("en-US", { weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", year: "numeric" }) : ""; }
 function renderEvent() {
   $("c-event").value = plan.event || "";
